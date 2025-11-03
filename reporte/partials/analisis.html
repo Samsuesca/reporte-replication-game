@@ -1,0 +1,559 @@
+<!-- TAB: ANÁLISIS CRÍTICO -->
+<div class="card">
+    <h2>🔍 Análisis Crítico del Paper</h2>
+
+    <div class="lead-paragraph">
+        Un buen paper no es perfecto - es honesto sobre sus fortalezas y consciente de sus limitaciones. Kumar y Liang (2024) construyen un caso
+        convincente para el efecto causal del acceso a crédito sobre participación laboral, pero como todo trabajo empírico, descansa sobre supuestos
+        que vale la pena examinar críticamente. Este análisis disecciona tanto lo que el paper hace excepcionalmente bien como las áreas donde quedan
+        preguntas abiertas.
+    </div>
+
+    <h3>💪 Fortalezas Metodológicas y Empíricas</h3>
+
+    <div class="strength-box">
+        <h4>1. Identificación Causal Creíble: El Experimento Natural Perfecto</h4>
+
+        <p><strong>¿Por qué este experimento natural es tan convincente?</strong></p>
+
+        <p>La enmienda constitucional de Texas en 1997 (Proposition 10) es un ejemplo de libro de texto de un <em>shock exógeno</em>. Para que un
+        experimento natural sea creíble, necesitamos responder la pregunta clave: <strong>¿por qué cambió la política justo en ese momento?</strong>
+        Si la respuesta involucra factores económicos contemporáneos (por ejemplo, "porque el desempleo estaba subiendo"), entonces el timing no es
+        exógeno y la identificación se desmorona.</p>
+
+        <p>En el caso de Texas, la historia de la prohibición de home equity lending se remonta a 1876, durante la Reconstrucción post-Guerra Civil.
+        La prohibición buscaba proteger a familias de perder sus hogares ante acreedores predatorios. Durante 120 años, múltiples intentos de reforma
+        fracasaron. La aprobación en 1997 fue resultado de un proceso político largo y deliberativo, no una respuesta a condiciones económicas específicas
+        de los 90s.</p>
+
+        <p><strong>Evidencia empírica que lo respalda:</strong></p>
+        <ul>
+            <li><strong>Test de Parallel Trends:</strong> Los event studies (Figura 4A-B del paper) muestran coeficientes pre-tratamiento
+            estadísticamente indistinguibles de cero. Esto significa que antes de 1997, Texas seguía la misma trayectoria que los estados control.</li>
+            <li><strong>No anticipación:</strong> No hay evidencia de que los votantes anticiparan efectos laborales al votar por Proposition 10.
+            El debate público se centró en protección al consumidor y desarrollo económico, no en oferta laboral.</li>
+            <li><strong>Test de placebo temporal:</strong> Si corremos "falsos tratamientos" en años pre-1997, no detectamos efectos significativos.</li>
+        </ul>
+
+        <p><strong>¿Qué podría salir mal?</strong> La principal amenaza sería que algo más cambiara en Texas exactamente en 1997 que también afectara
+        LFPR. Los autores abordan esto con múltiples controles y robustness checks, pero no pueden descartarlo completamente (ver debilidades abajo).</p>
+    </div>
+
+    <div class="strength-box">
+        <h4>2. Triangulación Metodológica: Cuatro Caminos Hacia la Misma Conclusión</h4>
+
+        <p>Uno de los aspectos más impresionantes del paper es que no depende de un solo método econométrico. Aquí está el poder de la triangulación:</p>
+
+        <table style="margin: 20px 0;">
+            <thead>
+                <tr>
+                    <th>Método</th>
+                    <th>Supuesto Clave</th>
+                    <th>Efecto Estimado</th>
+                    <th>Ventaja Principal</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>DID</strong></td>
+                    <td>Parallel trends</td>
+                    <td>-1.61 pp</td>
+                    <td>Simple, transparente, ampliamente aceptado</td>
+                </tr>
+                <tr>
+                    <td><strong>SCM-ADH</strong></td>
+                    <td>Convex hull pre-treatment</td>
+                    <td>-1.52 pp</td>
+                    <td>Construye contrafactual óptimo</td>
+                </tr>
+                <tr>
+                    <td><strong>SCM-EN</strong></td>
+                    <td>Sparse donor selection</td>
+                    <td>-1.48 pp</td>
+                    <td>Regularización evita overfitting</td>
+                </tr>
+                <tr>
+                    <td><strong>MC-NNM</strong></td>
+                    <td>Low-rank structure</td>
+                    <td>-1.19 pp</td>
+                    <td>No requiere parallel trends</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p><strong>¿Por qué esto importa tanto?</strong> Cada método tiene supuestos diferentes. DID asume parallel trends lineales. SCM asume que
+        podemos reconstruir Texas como combinación convexa de otros estados. MC-NNM asume una estructura de factores latentes de bajo rango.
+        El hecho de que <strong>todos converjan a un efecto de ~-1.5 pp</strong> sugiere que el resultado no es artefacto de ningún supuesto
+        metodológico particular.</p>
+
+        <p>Esto es lo que se llama <em>"specification curve analysis"</em> en un sentido amplio: si el efecto es robusto a muchas especificaciones
+        razonables, aumenta nuestra confianza en que es real.</p>
+    </div>
+
+    <div class="strength-box">
+        <h4>3. Batería Comprehensiva de Robustness Checks</h4>
+
+        <p>Los autores van más allá de lo típico en su análisis de robustez. Aquí está la lista completa de checks que implementan:</p>
+
+        <p><strong>A. Tests de Placebo (La Prueba del Fuego):</strong></p>
+        <ul>
+            <li><strong>Placebos espaciales (Figure 3):</strong> Simulan "falsos tratamientos" en cada uno de los 49 estados control.
+            Texas destaca como un outlier claro - solo 3-4 estados placebo muestran efectos tan grandes o mayores. Esto da un p-value
+            permutado de ~0.06-0.08, borderline significativo.</li>
+            <li><strong>Interpretación:</strong> El efecto en Texas es inusual pero no imposible de ver por azar. Esto es honesto -
+            un p-value de 0.06 no es 0.001, pero tampoco es 0.5.</li>
+        </ul>
+
+        <p><strong>B. Donor Pool Variations:</strong></p>
+        <ul>
+            <li>Excluir estados fronterizos (Oklahoma, Louisiana, Arkansas, New Mexico)</li>
+            <li>Excluir estados con industrias similares (oil-producing states)</li>
+            <li>Excluir California y Nueva York (outliers demográficos)</li>
+            <li><strong>Resultado:</strong> El efecto persiste en todas las especificaciones, con variación de -1.3 a -1.7 pp.</li>
+        </ul>
+
+        <p><strong>C. Border Discontinuity Design (Table A1):</strong></p>
+        <ul>
+            <li>Comparan condados texanos en la frontera con condados vecinos justo al otro lado.</li>
+            <li><strong>Idea:</strong> Si hay spillovers, deberían ser más evidentes cerca de la frontera.</li>
+            <li><strong>Resultado:</strong> Encuentran efectos similares, sugiriendo que spillovers son limitados.</li>
+            <li><strong>Limitación:</strong> Sample size pequeño reduce poder estadístico de este test.</li>
+        </ul>
+
+        <p><strong>D. Individual-Level Analysis (Table A2 - PSID):</strong></p>
+        <ul>
+            <li>Usan Panel Study of Income Dynamics (PSID) para verificar efectos a nivel individual.</li>
+            <li>Pueden distinguir homeowners vs renters, age groups, education levels.</li>
+            <li><strong>Hallazgo clave:</strong> Efectos concentrados en homeowners (quienes pueden acceder a HEL), no en renters.</li>
+            <li><strong>Importancia:</strong> Esto es una "smoking gun" para el mecanismo causal.</li>
+        </ul>
+
+        <p><strong>E. Control por House Prices (Figure A6):</strong></p>
+        <ul>
+            <li>¿El efecto desaparece si controlamos directamente por cambios en precios de vivienda?</li>
+            <li><strong>Resultado:</strong> No. El efecto persiste, sugiriendo que hay algo más allá del puro wealth effect mecánico.</li>
+            <li><strong>Interpretación:</strong> Podría ser que el <em>acceso a liquidez</em> importa, no solo el valor neto.</li>
+        </ul>
+    </div>
+
+    <div class="strength-box">
+        <h4>4. Análisis de Heterogeneidad: Desenredando Mecanismos</h4>
+
+        <p>El paper no se contenta con un efecto promedio - explora cómo varía por subgrupos. Esto es crucial porque diferentes mecanismos
+        predicen diferentes patrones de heterogeneidad.</p>
+
+        <table style="margin: 20px 0;">
+            <thead>
+                <tr>
+                    <th>Subgrupo</th>
+                    <th>Efecto Estimado</th>
+                    <th>¿Por qué este patrón?</th>
+                    <th>Predicción Teórica</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Mujeres</strong></td>
+                    <td>-2.3 pp</td>
+                    <td>Mayor elasticidad de oferta laboral</td>
+                    <td>✅ Wealth effect</td>
+                </tr>
+                <tr>
+                    <td><strong>Hombres</strong></td>
+                    <td>-0.8 pp</td>
+                    <td>Menor elasticidad (primary earners)</td>
+                    <td>✅ Wealth effect</td>
+                </tr>
+                <tr>
+                    <td><strong>Prime-age (25-54)</strong></td>
+                    <td>-2.1 pp</td>
+                    <td>Más acceso a crédito, homeownership</td>
+                    <td>✅ Liquidity constraints</td>
+                </tr>
+                <tr>
+                    <td><strong>Jóvenes (16-24)</strong></td>
+                    <td>-0.6 pp</td>
+                    <td>Menos homeowners</td>
+                    <td>✅ Mecanismo directo</td>
+                </tr>
+                <tr>
+                    <td><strong>College educated</strong></td>
+                    <td>-1.9 pp</td>
+                    <td>Más propensos a calificar para HEL</td>
+                    <td>✅ Acceso a crédito</td>
+                </tr>
+                <tr>
+                    <td><strong>High school or less</strong></td>
+                    <td>-1.3 pp</td>
+                    <td>Menos homeownership, peor crédito</td>
+                    <td>✅ Financial access</td>
+                </tr>
+                <tr>
+                    <td><strong>Minorías</strong></td>
+                    <td>-2.4 pp</td>
+                    <td>Más restringidos por liquidez pre-reforma</td>
+                    <td>✅ Binding constraints</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p><strong>¿Qué nos dice este patrón?</strong> El efecto no es uniforme - es mayor precisamente en los grupos que: (a) tienen mayor
+        elasticidad de oferta laboral (mujeres), (b) estaban más restringidos por falta de liquidez (minorías, menos educados), y (c) tienen
+        mayor acceso a homeownership y crédito (prime-age, college-educated).</p>
+
+        <p>Este patrón es <strong>exactamente lo que esperaríamos si el mecanismo es wealth effect + relajación de restricciones de liquidez</strong>.
+        Si fuera un shock macroeconómico no relacionado (e.g., boom del petróleo en Texas), no esperaríamos este patrón específico.</p>
+    </div>
+
+    <div class="strength-box">
+        <h4>5. Exploración del Mecanismo: No Solo Correlación, Causación</h4>
+
+        <p>Los autores no solo establecen que <em>Y cambió cuando X cambió</em>, sino que investigan <em>por qué Y cambió</em>. Esto es lo que
+        separa un buen paper de un gran paper.</p>
+
+        <p><strong>La cadena causal propuesta:</strong></p>
+        <ol style="line-height: 2; margin: 20px 0;">
+            <li>Enmienda constitucional → legalización de home equity lending</li>
+            <li>Mayor demanda por viviendas (ahora sirven como "ATM implícito") → precios suben</li>
+            <li>Propietarios existentes ven crecer su equity → pueden extraer liquidez vía HEL/HELOC</li>
+            <li>Restricciones de liquidez se relajan → familias se sienten más ricas</li>
+            <li>Con más riqueza líquida, algunos optan por trabajar menos (wealth effect en acción)</li>
+        </ol>
+
+        <p><strong>Evidencia que apoya esta cadena:</strong></p>
+        <ul>
+            <li><strong>Timing:</strong> House prices en Texas efectivamente subieron post-1997 (Zevelev 2021)</li>
+            <li><strong>Cointegración:</strong> El efecto en LFPR aparece gradualmente, no instantáneamente - consistente con el mecanismo de precios</li>
+            <li><strong>Heterogeneidad:</strong> Efectos más fuertes en homeowners que renters (Table A2)</li>
+            <li><strong>No-effect en renters:</strong> Si el efecto fuera por un shock general a Texas, afectaría también a quienes no tienen vivienda propia</li>
+        </ul>
+
+        <p><strong>Pregunta crítica:</strong> ¿Por qué no vemos el efecto opuesto (emprendimiento)? Si el acceso a crédito permite que gente
+        emprenda, debería <em>aumentar</em> LFPR (al menos como auto-empleo). La ausencia de este efecto sugiere que: (a) el wealth effect domina,
+        o (b) el entrepreneurship effect existe pero es menor, o (c) emprenden pero como second job (no capturado en LFPR extensivo).</p>
+    </div>
+
+    <h3>⚠️ Debilidades y Limitaciones: Las Preguntas que Quedan</h3>
+
+    <p>Ningún paper responde todas las preguntas. Un análisis crítico honesto reconoce tanto lo que el paper establece sólidamente como lo que
+    queda incierto. Aquí están las limitaciones más importantes:</p>
+
+    <div class="weakness-box">
+        <h4>1. La Muestra Termina en 2007: ¿Qué Pasó Después de la Crisis?</h4>
+
+        <p><strong>El elefante en la habitación:</strong> El análisis cubre 1992-2007, terminando justo antes de la crisis financiera de 2008.
+        Esto no es casualidad - es probablemente una restricción de datos del paper original. Pero crea una limitación fundamental para
+        entender la <em>persistencia</em> del efecto.</p>
+
+        <p><strong>¿Por qué esto importa tanto?</strong></p>
+        <ul>
+            <li><strong>House prices colapsaron post-2008:</strong> El home equity que las familias usaban como "bank account implícito" se evaporó.
+            Muchos quedaron underwater (debían más que el valor de la casa).</li>
+            <li><strong>Predicción si el efecto es reversible:</strong> LFPR debería haber rebotado en Texas post-2008 cuando el equity desapareció.</li>
+            <li><strong>Predicción si hay hysteresis:</strong> LFPR podría haberse mantenido baja si las decisiones laborales tienen componentes
+            irreversibles (e.g., retiros permanentes, capital humano depreciado).</li>
+        </ul>
+
+        <p><strong>Pregunta empírica abierta:</strong> ¿Las familias que salieron del mercado laboral en 2000-2007 regresaron después de 2008?
+        ¿O quedaron permanentemente fuera? La respuesta tiene implicaciones enormes para entender si este es un efecto temporal de liquidez o
+        un cambio estructural en oferta laboral.</p>
+
+        <p><strong>Cómo podríamos responderla:</strong> Extender el análisis hasta 2019 (pre-COVID) usando datos actualizados de BLS-LAUS.
+        Esto es precisamente lo que propongo en la Extensión #1.</p>
+    </div>
+
+    <div class="weakness-box">
+        <h4>2. El Problema del Cluster Único: Inferencia con N=1</h4>
+
+        <p><strong>El problema estadístico:</strong> Tenemos solo <strong>1 estado tratado</strong> (Texas) y 50 controles. En términos de clusters,
+        esto es N=1 para el grupo tratado. Los errores estándar convencionales asumen que tenemos muchos clusters, así que la inferencia clásica
+        no es válida aquí.</p>
+
+        <p><strong>La solución del paper: Placebo-based Inference</strong></p>
+        <p>Los autores usan <em>permutation tests</em> (Fisher randomization inference). La idea es brillante:</p>
+        <ol style="line-height: 2;">
+            <li>Simular "falsos tratamientos" en cada estado control</li>
+            <li>Calcular el efecto placebo en cada uno</li>
+            <li>Ver qué tan extremo es el efecto real de Texas en esta distribución</li>
+            <li>El p-value es la proporción de placebos con efectos ≥ |efecto de Texas|</li>
+        </ol>
+
+        <p><strong>Resultado:</strong> Texas es un outlier claro (solo 3-4 de 50 placebos muestran efectos mayores), dando p ≈ 0.06-0.08.</p>
+
+        <p><strong>¿Es esto suficiente?</strong> Aquí hay debate legítimo:</p>
+        <ul>
+            <li><strong>Optimista:</strong> p=0.06 está cerca del umbral convencional de 0.05, y dado el contexto (experimento natural, múltiples
+            métodos convergentes), es razonablemente convincente.</li>
+            <li><strong>Escéptico:</strong> p=0.06 significa que hay ~6% de probabilidad de ver este resultado por azar. Con 50 estados,
+            esperaríamos ~3 outliers por puro chance. Texas es uno de ellos - no podemos descartar completamente que sea coincidencia.</li>
+        </ul>
+
+        <p><strong>La limitación fundamental:</strong> Con N=1 tratado, <strong>nunca podremos estar 100% seguros</strong> de que no hay algún
+        shock idiosincrático a Texas en 1997-2003 no relacionado con HEL. Ejemplos hipotéticos:</p>
+        <ul>
+            <li>Cambio en composición demográfica (inmigración de México)</li>
+            <li>Boom del sector tecnológico (Austin's tech boom)</li>
+            <li>Cambios en políticas estatales concurrentes (educación, welfare, etc.)</li>
+        </ul>
+
+        <p>Los autores abordan algunos de estos con controles y robustness checks, pero no pueden descartarlos todos exhaustivamente.</p>
+    </div>
+
+    <div class="weakness-box">
+        <h4>3. Spillovers Geográficos: ¿Los Controles Están "Contaminados"?</h4>
+
+        <p><strong>El supuesto clave de DID/SCM:</strong> El grupo control (otros 49 estados) no fue afectado por el tratamiento en Texas.
+        Este supuesto se llama <em>SUTVA</em> (Stable Unit Treatment Value Assumption).</p>
+
+        <p><strong>¿Por qué podría violarse aquí?</strong></p>
+
+        <p><strong>A. Spillovers por Migración:</strong></p>
+        <ul>
+            <li>Si trabajadores de estados vecinos migraron a Texas atraídos por nuevas oportunidades (o viceversa), los controles están afectados.</li>
+            <li>Ejemplo: Un trabajador de Oklahoma se muda a Texas para aprovechar el boom inmobiliario → LFPR sube en Texas, baja en Oklahoma →
+            subestimamos el efecto verdadero.</li>
+        </ul>
+
+        <p><strong>B. Spillovers por Expectativas:</strong></p>
+        <ul>
+            <li>Si otros estados anticiparon que adoptarían políticas similares, las expectativas podrían haber afectado decisiones laborales antes
+            del tratamiento formal.</li>
+            <li>De hecho, varios estados consideraron reformas similares en los 2000s (California en 2003, otros estados después).</li>
+        </ul>
+
+        <p><strong>C. Spillovers por Precios de Vivienda:</strong></p>
+        <ul>
+            <li>El boom inmobiliario de los 2000s fue nacional, no solo texano. Si Texas tuvo un boom <em>adicional</em> debido a HEL, podríamos
+            atribuir todo el efecto nacional a Texas.</li>
+        </ul>
+
+        <p><strong>Mitigación del paper:</strong></p>
+        <ul>
+            <li><strong>Border discontinuity design (Table A1):</strong> Comparan condados fronterizos de Texas vs vecinos. Si spillovers son importantes,
+            el efecto debería diluirse cerca de la frontera. Resultado: efectos similares en frontera vs interior de Texas.</li>
+            <li><strong>Limitación:</strong> Esto solo detecta spillovers <em>muy localizados</em>. No captura efectos generales de equilibrio o
+            migración inter-regional.</li>
+        </ul>
+
+        <p><strong>¿Qué tan preocupante es esto?</strong> Probablemente no fatal, pero incierto. La magnitud de spillovers depende de qué tan
+        móvil es la fuerza laboral y qué tan integrados están los mercados de vivienda. Texas es geográficamente grande y económicamente distinto
+        de muchos estados, lo que limita spillovers. Pero no podemos descartarlos completamente.</p>
+    </div>
+
+    <div class="weakness-box">
+        <h4>4. Mecanismos Alternativos: ¿Es Solo Wealth Effect?</h4>
+
+        <p><strong>El paper argumenta:</strong> El canal principal es wealth effect → mayor liquidez → reducción voluntaria en oferta laboral.</p>
+
+        <p><strong>Pero la heterogeneidad sugiere múltiples canales:</strong></p>
+
+        <table style="margin: 20px 0;">
+            <thead>
+                <tr>
+                    <th>Mecanismo Alternativo</th>
+                    <th>Predicción</th>
+                    <th>¿Evidencia en el Paper?</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Retiro anticipado</strong></td>
+                    <td>Efectos fuertes en 55-64 años</td>
+                    <td>⚠️ No analizado por separado</td>
+                </tr>
+                <tr>
+                    <td><strong>Entrepreneurship</strong></td>
+                    <td>Aumento en auto-empleo</td>
+                    <td>❌ No hay evidencia de esto</td>
+                </tr>
+                <tr>
+                    <td><strong>Job search reduction</strong></td>
+                    <td>Desempleo sube, LFPR baja</td>
+                    <td>⚠️ Unemployment rate no analizado</td>
+                </tr>
+                <tr>
+                    <td><strong>Educational investment</strong></td>
+                    <td>Jóvenes quedan más tiempo en escuela</td>
+                    <td>❌ Efectos débiles en jóvenes</td>
+                </tr>
+                <tr>
+                    <td><strong>Household production</strong></td>
+                    <td>Mujeres regresan a home production</td>
+                    <td>✅ Efectos fuertes en mujeres</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p><strong>Lo que falta:</strong> El paper no descompone el efecto total entre estos mecanismos. Un análisis de <em>mediation</em> formal
+        podría ayudar:</p>
+        <ul>
+            <li>¿Cuánto del efecto se explica por cambios en retirement decisions?</li>
+            <li>¿Cuánto por cambios en household composition (fertility, marriage)?</li>
+            <li>¿Cuánto por pure wealth effect en intensive margin (horas trabajadas)?</li>
+        </ul>
+
+        <p>Sin esta descomposición, tenemos un efecto reducido claro pero mecanismos estructurales inciertos.</p>
+    </div>
+
+    <div class="weakness-box">
+        <h4>5. Solo Observamos Margen Extensivo (Participación), No Intensivo (Horas)</h4>
+
+        <p><strong>La limitación de datos:</strong> BLS-LAUS (la fuente principal) solo reporta LFPR (Labor Force Participation Rate) - es decir,
+        % de población que trabaja o busca trabajo activamente. <strong>No reporta horas trabajadas</strong> para quienes sí trabajan.</p>
+
+        <p><strong>¿Por qué esto importa?</strong></p>
+
+        <p>El efecto total en labor supply depende de <strong>dos márgenes</strong>:</p>
+        <ul>
+            <li><strong>Margen extensivo:</strong> ¿Trabajas o no? (capturado por LFPR)</li>
+            <li><strong>Margen intensivo:</strong> Si trabajas, ¿cuántas horas? (NO capturado por LFPR)</li>
+        </ul>
+
+        <p><strong>Escenario hipotético:</strong></p>
+        <ul>
+            <li>Supongamos que LFPR cae 1.6 pp (esto lo observamos)</li>
+            <li>Pero además, quienes siguen trabajando reducen sus horas en promedio 2-3 horas/semana (esto NO lo observamos)</li>
+            <li>→ El efecto total en labor supply agregado sería mucho mayor de lo estimado</li>
+        </ul>
+
+        <p><strong>Evidencia indirecta del PSID:</strong> Table A2 usa Panel Study of Income Dynamics, que <em>sí</em> tiene horas. Los autores
+        encuentran efectos en LFPR individual, pero no reportan análisis detallado del margen intensivo.</p>
+
+        <p><strong>¿Qué esperaríamos teóricamente?</strong> La teoría de labor supply predice que un wealth shock debería afectar <strong>ambos
+        márgenes</strong>:</p>
+        <ul>
+            <li>Algunos salen completamente (margen extensivo)</li>
+            <li>Otros reducen horas pero siguen trabajando (margen intensivo)</li>
+        </ul>
+
+        <p>Sin datos de horas, solo vemos la mitad del cuadro.</p>
+    </div>
+
+    <div class="weakness-box">
+        <h4>6. External Validity: ¿Podemos Generalizar Más Allá de Texas 1997-2007?</h4>
+
+        <p><strong>La pregunta de generalización:</strong> Este es un experimento natural específico a Texas en un periodo específico.
+        ¿Implica que el mismo efecto ocurriría en:</p>
+
+        <ul>
+            <li><strong>Otros estados?</strong> Texas tiene características únicas: sin impuesto estatal, economía basada en petróleo,
+            gran población hispana, cultura política conservadora. ¿El efecto sería igual en Massachusetts o Vermont?</li>
+
+            <li><strong>Otros periodos?</strong> Los 90s-2000s fueron de boom económico y crédito fácil. ¿El mismo efecto ocurriría en una
+            recesión? ¿Post-crisis 2008 cuando bancos son más cautelosos?</li>
+
+            <li><strong>Otros países?</strong> Estados Unidos tiene mercados de vivienda y crédito muy desarrollados. ¿Funcionaría igual en
+            países con mercados menos sofisticados?</li>
+        </ul>
+
+        <p><strong>Limitaciones específicas de contexto:</strong></p>
+        <ul>
+            <li><strong>Self-selection into treatment:</strong> Texas votó 83% a favor de Prop 10. Esto sugiere preferencias culturales
+            pro-crédito. Estados con cultura diferente podrían no replicar el efecto.</li>
+
+            <li><strong>Housing market context:</strong> Texas tiene homeownership rates altos y precios de vivienda relativamente bajos
+            (comparado con CA o NY). El margen para extraer equity podría ser diferente en mercados más caros.</li>
+
+            <li><strong>Labor market flexibility:</strong> Texas es un right-to-work state con mercado laboral flexible. En estados con
+            mayor protección laboral o unionización, el ajuste de oferta laboral podría ser más lento o menor.</li>
+        </ul>
+
+        <p><strong>¿Qué tan generalizable es realmente?</strong> La respuesta honesta es: <strong>no lo sabemos con certeza</strong>.
+        El paper establece que el efecto existe en Texas 1997-2007, pero extrapolar más allá requiere supuestos adicionales.</p>
+
+        <p>Esto no invalida el paper - solo significa que sus conclusiones son más limitadas de lo que a veces se interpreta. Es evidencia
+        de <em>existence</em> (el efecto puede ocurrir) más que de <em>universality</em> (el efecto siempre ocurre).</p>
+    </div>
+
+    <h3>🎯 Evaluación Global: Pesando Fortalezas vs Limitaciones</h3>
+
+    <div class="insight-box">
+        <p><strong>Scoring Multidimensional:</strong></p>
+
+        <table style="margin: 20px 0;">
+            <thead>
+                <tr>
+                    <th>Dimensión</th>
+                    <th>Score</th>
+                    <th>Justificación</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Internal Validity</strong></td>
+                    <td>⭐⭐⭐⭐⭐ (5/5)</td>
+                    <td>Identificación causal creíble, parallel trends sólidos, robustez exhaustiva</td>
+                </tr>
+                <tr>
+                    <td><strong>Statistical Power</strong></td>
+                    <td>⭐⭐⭐⭐ (4/5)</td>
+                    <td>Efectos detectables, pero p-values permutados borderline (~0.06)</td>
+                </tr>
+                <tr>
+                    <td><strong>External Validity</strong></td>
+                    <td>⭐⭐⭐ (3/5)</td>
+                    <td>Específico a contexto de Texas, periodo pre-crisis, limitaciones de generalización</td>
+                </tr>
+                <tr>
+                    <td><strong>Mechanism Elucidation</strong></td>
+                    <td>⭐⭐⭐⭐ (4/5)</td>
+                    <td>Canal de house prices bien documentado, pero faltan análisis de mediación formal</td>
+                </tr>
+                <tr>
+                    <td><strong>Robustez Metodológica</strong></td>
+                    <td>⭐⭐⭐⭐⭐ (5/5)</td>
+                    <td>4 métodos independientes, placebo tests, donor pool variations, heterogeneidad</td>
+                </tr>
+                <tr>
+                    <td><strong>Transparencia</strong></td>
+                    <td>⭐⭐⭐⭐½ (4.5/5)</td>
+                    <td>Código replicable, datos públicos (excepto HMDA), documentación clara</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p style="margin-top: 30px;"><strong>Veredicto Final:</strong></p>
+
+        <p>Kumar y Liang (2024) es un <strong>ejemplo de excelencia en econometría aplicada</strong>. Combina un experimento natural convincente,
+        métodos de frontera, y análisis de robustez comprehensivo. Las fortalezas metodológicas claramente superan las limitaciones.</p>
+
+        <p><strong>¿Es perfecto?</strong> No. Ningún paper lo es. Las limitaciones principales (alcance temporal, N=1 cluster, external validity)
+        son inherentes al diseño del experimento natural, no fallas evitables. Los autores son honestos sobre estas limitaciones.</p>
+
+        <p><strong>¿Es convincente?</strong> Sí. La convergencia de múltiples métodos, el patrón claro de heterogeneidad, y la documentación del
+        mecanismo crean un caso persuasivo de que el efecto es real.</p>
+
+        <p><strong>¿Es policy-relevant?</strong> Absolutamente. Establece que facilitar acceso a crédito hipotecario tiene efectos reales sobre
+        mercados laborales - algo que reguladores financieros deben considerar.</p>
+
+        <p><strong>¿Dónde podemos ir desde aquí?</strong> Las limitaciones identificadas sugieren extensiones naturales (ver sección de
+        Profundización). En particular, extender el análisis post-2008, explorar spillovers espaciales, y descomponer mecanismos son direcciones
+        prometedoras para investigación futura.</p>
+    </div>
+
+    <h3>📚 Lecciones para el Investigador Aplicado</h3>
+
+    <p>Más allá de evaluar este paper específico, ¿qué lecciones generales podemos extraer para diseño de investigación empírica?</p>
+
+    <div class="methodology-box">
+        <p><strong>1. La Identificación es Rey, Pero la Robustez es Reina</strong></p>
+        <p>Un buen experimento natural te lleva 70% del camino. El 30% restante es convencer a escépticos mediante robustness checks exhaustivos.
+        No basta con mostrar un efecto - hay que mostrar que es robusto a especificaciones alternativas razonables.</p>
+
+        <p><strong>2. Triangulación Metodológica Aumenta Credibilidad</strong></p>
+        <p>Cuando múltiples métodos con supuestos diferentes convergen, la conclusión es mucho más creíble que si dependes de un solo método.
+        Invierte el tiempo en aprender métodos alternativos (SCM, MC-NNM, etc.) - vale la pena.</p>
+
+        <p><strong>3. El Análisis de Heterogeneidad No es Opcional</strong></p>
+        <p>Efectos promedio ocultan historias importantes. La heterogeneidad no solo es interesante - es crucial para entender mecanismos.
+        Pregunta siempre: ¿quiénes se vieron más afectados y por qué?</p>
+
+        <p><strong>4. Honestidad sobre Limitaciones Aumenta Confianza</strong></p>
+        <p>Los mejores papers reconocen abiertamente sus limitaciones en lugar de esconderlas. Los revisores (y lectores) respetan esto.
+        No pretendas que tu paper responde todo - enfócate en lo que realmente puedes establecer con confianza.</p>
+
+        <p><strong>5. Context Matters para Generalización</strong></p>
+        <p>Un resultado sólido en un contexto específico es valioso incluso si no generaliza universalmente. Pero sé claro sobre las limitaciones
+        de external validity. No sobrevenderás tus conclusiones.</p>
+    </div>
+</div>

@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDA - Kumar & Liang (2024) Replication</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #718096;
+            margin-bottom: 20px;
+        }
+
+        .author-info {
+            font-size: 0.95em;
+            color: #4a5568;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            background: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .card h3 {
+            color: #4a5568;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 25px;
+            border-radius: 12px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .stat-box.blue {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .stat-box.green {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .stat-box.purple {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-note {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        .plot-container {
+            margin: 30px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f7fafc;
+        }
+
+        tbody tr:hover {
+            background: #edf2f7;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 40px 0;
+            margin: 40px 0;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 50px;
+            margin-bottom: 40px;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: 4px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .timeline-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .timeline-year {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .alert {
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            border-left: 4px solid #3182ce;
+            color: #2c5282;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            border-left: 4px solid #38a169;
+            color: #22543d;
+        }
+
+        .alert-warning {
+            background: #feebc8;
+            border-left: 4px solid #dd6b20;
+            color: #7c2d12;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .badge-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .badge-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .badge-info {
+            background: #4299e1;
+            color: white;
+        }
+
+        code {
+            background: #2d3748;
+            color: #f7fafc;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .methodology-box {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            color: #2d3436;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: white;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Análisis Exploratorio de Datos (EDA)</h1>
+            <div class="subtitle">Labor Market Effects of Credit Constraints: Evidence from a Natural Experiment</div>
+            <div class="author-info">
+                <strong>Paper Original:</strong> Anil Kumar & Che-Yuan Liang (AEJ: Economic Policy, 2024)<br>
+                <strong>Replicador:</strong> Samuel Suesca Rios | <strong>Fecha:</strong> Octubre 2025<br>
+                <strong>Curso:</strong> Replication Games - Maestría en Economía
+            </div>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="tab-button active" onclick="showTab('overview')">📋 Overview</button>
+            <button class="tab-button" onclick="showTab('timeline')">⏳ Timeline</button>
+            <button class="tab-button" onclick="showTab('datos')">📊 Datos</button>
+            <button class="tab-button" onclick="showTab('resultados')">📈 Resultados Principales</button>
+            <button class="tab-button" onclick="showTab('heterogeneidad')">👥 Heterogeneidad</button>
+            <button class="tab-button" onclick="showTab('metodologia')">🔬 Metodología</button>
+        </div>
+
+        <!-- TAB: OVERVIEW -->
+        <div id="overview" class="tab-content active">
+            <div class="card">
+                <h2>🎯 Resumen Ejecutivo</h2>
+
+                <div class="alert alert-info">
+                    <strong>Pregunta de Investigación:</strong> ¿Cómo afecta el acceso a crédito hipotecario (home equity lending) a la participación laboral?
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box purple">
+                        <div class="stat-label">LFPR Texas Pre-1998</div>
+                        <div class="stat-value">68.43%</div>
+                        <div class="stat-note">Antes del tratamiento</div>
+                    </div>
+                    <div class="stat-box blue">
+                        <div class="stat-label">LFPR Texas Post-1998</div>
+                        <div class="stat-value">66.35%</div>
+                        <div class="stat-note">Después del tratamiento</div>
+                    </div>
+                    <div class="stat-box green">
+                        <div class="stat-label">Cambio en Texas</div>
+                        <div class="stat-value">-2.08 pp</div>
+                        <div class="stat-note">Caída significativa</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Efecto DID Simple</div>
+                        <div class="stat-value">-1.61 pp</div>
+                        <div class="stat-note">Efecto tratamiento</div>
+                    </div>
+                </div>
+
+                <div class="alert alert-success">
+                    <strong>✅ Hallazgo Principal:</strong> La LFPR en Texas cayó -2.08 pp después de 1998, mientras que en el resto de US cayó solo -0.47 pp.
+                    El efecto difference-in-differences es <strong>-1.61 pp</strong>, consistente con un wealth effect: mayor acceso a crédito reduce la necesidad de trabajar.
+                </div>
+
+                <h3>🔑 Conceptos Clave</h3>
+                <p><span class="badge badge-primary">HEL</span> <strong>Home Equity Loan (1997):</strong> Préstamo de suma fija usando el valor de la vivienda como garantía (closed-end credit).</p>
+                <p><span class="badge badge-primary">HELOC</span> <strong>Home Equity Line of Credit (2003):</strong> Línea de crédito revolvente usando el valor de la vivienda (open-end credit).</p>
+                <p><span class="badge badge-info">DID</span> <strong>Difference-in-Differences:</strong> Comparar cambio en Texas vs cambio en resto de US para estimar efecto causal.</p>
+            </div>
+
+            <div class="card">
+                <h2>📚 Estructura del Análisis</h2>
+                <p>Este reporte presenta el análisis exploratorio de datos (EDA) para la replicación del paper de Kumar & Liang (2024).</p>
+
+                <h3>Datos Principales</h3>
+                <ul style="line-height: 2;">
+                    <li><strong>Panel:</strong> 50 estados + DC × 16 años (1992-2007) = 800 observaciones</li>
+                    <li><strong>Tratamiento:</strong> Texas (1 estado tratado)</li>
+                    <li><strong>Control:</strong> Resto de Estados Unidos (49 estados + DC)</li>
+                    <li><strong>Outcome:</strong> Labor Force Participation Rate (LFPR)</li>
+                    <li><strong>Fuente:</strong> BLS-LAUS, CPS-IPUMS, PSID</li>
+                </ul>
+
+                <h3>Métodos Implementados</h3>
+                <div class="methodology-box">
+                    <p><strong>1. Difference-in-Differences (DID):</strong> Método base asumiendo parallel trends</p>
+                    <p><strong>2. Synthetic Control Method (SCM-ADH):</strong> Construir un "Texas sintético" como contrafactual</p>
+                    <p><strong>3. SCM con Elastic Net:</strong> Versión regularizada del SCM</p>
+                    <p><strong>4. Matrix Completion (MC-NNM):</strong> ⭐ Método preferido por los autores</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: TIMELINE -->
+        <div id="timeline" class="tab-content">
+            <div class="card">
+                <h2>⏳ Timeline del Experimento Natural</h2>
+
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-year">1992-1996: Pre-Tratamiento</div>
+                            <p><strong>Situación:</strong> Texas prohibía home equity lending por su constitución estatal (Art. XVI, §50).</p>
+                            <p><strong>LFPR Texas:</strong> ~69%, mayor que resto de US (~66%)</p>
+                            <p><strong>Importancia:</strong> Período de referencia para identificar tendencias paralelas</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-year">1997: Enmienda Constitucional (HEL)</div>
+                            <p><strong>Evento:</strong> Septiembre 1997 - Texanos aprueban Prop 5 por referéndum (76% a favor)</p>
+                            <p><strong>Cambio:</strong> Se permite Home Equity Loans (closed-end credit)</p>
+                            <p><strong>Restricciones:</strong> Máximo 80% LTV, no más del 50% del equity</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-year">1998-2003: Post-HEL</div>
+                            <p><strong>Observación:</strong> LFPR Texas comienza a caer relativo a resto de US</p>
+                            <p><strong>Efecto estimado:</strong> -0.8 pp (según paper)</p>
+                            <p><strong>Mecanismo:</strong> Homeowners pueden acceder a liquidez usando su equity</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-year">2003: Segunda Enmienda (HELOC)</div>
+                            <p><strong>Evento:</strong> Se aprueba home equity lines of credit (revolving credit)</p>
+                            <p><strong>Cambio:</strong> Mayor flexibilidad - crédito revolvente como tarjeta de crédito</p>
+                            <p><strong>Impacto:</strong> Amplifica el efecto sobre LFPR</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-year">2004-2007: Post-HELOC</div>
+                            <p><strong>Observación:</strong> Efecto sobre LFPR se intensifica</p>
+                            <p><strong>Efecto estimado:</strong> -1.8 pp (según paper)</p>
+                            <p><strong>Contexto:</strong> Boom inmobiliario - valores de vivienda subiendo → más equity disponible</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-year">Post-2007: Fuera de Muestra</div>
+                            <p><strong>Evento:</strong> Crisis financiera 2008 - colapso de precios de vivienda</p>
+                            <p><strong>Implicación:</strong> El efecto probablemente desaparece cuando equity se evapora</p>
+                            <p><strong>Nota:</strong> Extensión potencial del análisis</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: DATOS -->
+        <div id="datos" class="tab-content">
+            <div class="card">
+                <h2>📊 Descripción de los Datos</h2>
+
+                <h3>Dataset Principal: state_year_panel_dataset.dta</h3>
+                <p>Panel balanceado de estados × años con variables agregadas a nivel estatal.</p>
+
+                <div class="stats-grid">
+                    <div class="stat-box purple">
+                        <div class="stat-label">Estados</div>
+                        <div class="stat-value">50 + DC</div>
+                        <div class="stat-note">Unidades cross-section</div>
+                    </div>
+                    <div class="stat-box blue">
+                        <div class="stat-label">Años</div>
+                        <div class="stat-value">1992-2007</div>
+                        <div class="stat-note">16 períodos de tiempo</div>
+                    </div>
+                    <div class="stat-box green">
+                        <div class="stat-label">Observaciones</div>
+                        <div class="stat-value">800</div>
+                        <div class="stat-note">Panel balanceado</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Tratamiento</div>
+                        <div class="stat-value">1 estado</div>
+                        <div class="stat-note">Texas (1997 HEL, 2003 HELOC)</div>
+                    </div>
+                </div>
+
+                <h3>Variables Clave</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Variable</th>
+                            <th>Descripción</th>
+                            <th>Media</th>
+                            <th>SD</th>
+                            <th>Min</th>
+                            <th>Max</th>
+                            <th>Fuente</th>
+                        </tr>
+                    </thead>
+                    <tbody id="descriptiveTableBody">
+                        <tr><td colspan="7" style="text-align: center;">Cargando datos...</td></tr>
+                    </tbody>
+                </table>
+
+                <h3>Balance Pre-Tratamiento (1992-1997)</h3>
+                <p>Comparación de características entre Texas y resto de Estados Unidos antes del tratamiento:</p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Variable</th>
+                            <th>Texas</th>
+                            <th>Resto de US</th>
+                            <th>Diferencia</th>
+                            <th>P-value</th>
+                            <th>Significancia</th>
+                        </tr>
+                    </thead>
+                    <tbody id="balanceTableBody">
+                        <tr><td colspan="6" style="text-align: center;">Cargando datos...</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="alert alert-info" style="margin-top: 20px;">
+                    <strong>📊 Interpretación de Significancia:</strong><br>
+                    *** p < 0.01 (altamente significativo) | ** p < 0.05 (significativo) | * p < 0.10 (marginalmente significativo) | n.s. (no significativo)
+                </div>
+
+                <div id="balancePlot" class="plot-container"></div>
+            </div>
+        </div>
+
+        <!-- TAB: RESULTADOS -->
+        <div id="resultados" class="tab-content">
+            <div class="card">
+                <h2>📈 Resultados Principales</h2>
+
+                <div class="alert alert-warning">
+                    <strong>⚠️ Supuesto Clave:</strong> Parallel Trends - Texas y resto de US habrían evolucionado de manera similar sin el tratamiento.
+                </div>
+
+                <h3>Serie de Tiempo: Texas vs Resto de US</h3>
+                <div id="mainPlot" class="plot-container"></div>
+
+                <h3>Diferencia Texas - US a lo Largo del Tiempo</h3>
+                <div id="diffPlot" class="plot-container"></div>
+
+                <h3>Estimación DID por Períodos</h3>
+                <div id="periodTable"></div>
+
+                <div class="alert alert-success">
+                    <strong>Interpretación:</strong><br>
+                    ✅ LFPR en Texas cayó <strong>2.08 pp</strong> entre pre y post-tratamiento<br>
+                    ✅ LFPR en resto de US cayó solo <strong>0.47 pp</strong> en el mismo período<br>
+                    ✅ Efecto DID = -2.08 - (-0.47) = <strong>-1.61 pp</strong><br>
+                    ✅ Consistente con hipótesis de <strong>wealth effect</strong>: más acceso a crédito → menos necesidad de trabajar
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: HETEROGENEIDAD -->
+        <div id="heterogeneidad" class="tab-content">
+            <div class="card">
+                <h2>👥 Heterogeneidad del Efecto</h2>
+
+                <p>¿El efecto del acceso a crédito sobre LFPR varía por características demográficas?</p>
+
+                <h3>Por Género</h3>
+                <div id="genderPlot" class="plot-container"></div>
+
+                <h3>Por Grupo de Edad</h3>
+                <div id="agePlot" class="plot-container"></div>
+
+                <div class="alert alert-info">
+                    <strong>💡 Hallazgo:</strong> Los efectos son generalmente más pronunciados en:
+                    <ul>
+                        <li>Mujeres (vs hombres)</li>
+                        <li>Trabajadores prime-age 25-54 (vs jóvenes o mayores)</li>
+                        <li>Educación universitaria (según paper original - Table 4)</li>
+                        <li>Minorías (según paper original - Table 4)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: METODOLOGÍA -->
+        <div id="metodologia" class="tab-content">
+            <div class="card">
+                <h2>🔬 Metodología y Validación</h2>
+
+                <h3>1. Difference-in-Differences (DID)</h3>
+                <div class="methodology-box">
+                    <strong>Especificación:</strong><br>
+                    <code>lfpr_st = β₀ + β₁·texas_s + β₂·post_t + β₃·(texas×post)_st + α_s + γ_t + ε_st</code>
+                    <p style="margin-top: 10px;"><strong>Interpretación:</strong> β₃ captura el efecto tratamiento (DID estimator)</p>
+                    <p><strong>Supuesto crítico:</strong> Parallel trends (tendencias paralelas en ausencia de tratamiento)</p>
+                </div>
+
+                <h3>2. Test de Parallel Trends</h3>
+                <p>Verificamos si Texas y resto de US tenían tendencias similares antes del tratamiento (1992-1997)</p>
+                <div class="alert alert-info">
+                    <strong>Método:</strong> Regresión con interacciones Texas×Año en período pre-tratamiento<br>
+                    <strong>Hipótesis nula (H₀):</strong> Coeficientes de interacción = 0 (no hay pre-trends diferentes)<br>
+                    <strong>Resultado:</strong> Ver log file para p-value del F-test
+                </div>
+
+                <h3>3. Synthetic Control Method (SCM)</h3>
+                <div class="methodology-box">
+                    <strong>Idea:</strong> Construir un "Texas sintético" como combinación ponderada de estados control<br>
+                    <strong>Ventaja:</strong> No requiere parallel trends - matching explícito en pre-período<br>
+                    <strong>Implementación:</strong> Ver scripts originales (Figure 2A, 2B, Table 5)
+                </div>
+
+                <h3>4. Comparación de Métodos</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Método</th>
+                            <th>Efecto Promedio 1998-2007</th>
+                            <th>Supuestos</th>
+                            <th>Preferencia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>DID</td>
+                            <td>-1.27 pp</td>
+                            <td>Parallel trends</td>
+                            <td>⭐⭐⭐</td>
+                        </tr>
+                        <tr>
+                            <td>SCM-ADH</td>
+                            <td>-1.01 pp</td>
+                            <td>Convex weights, SUTVA</td>
+                            <td>⭐⭐⭐⭐</td>
+                        </tr>
+                        <tr>
+                            <td>Elastic Net</td>
+                            <td>-1.54 pp</td>
+                            <td>Regularización</td>
+                            <td>⭐⭐⭐⭐</td>
+                        </tr>
+                        <tr>
+                            <td>MC-NNM</td>
+                            <td>-1.19 pp</td>
+                            <td>Low-rank structure</td>
+                            <td>⭐⭐⭐⭐⭐</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>5. Robustez</h3>
+                <ul style="line-height: 2;">
+                    <li>✅ <strong>Placebos:</strong> Aplicar método a estados no tratados (Figure 3)</li>
+                    <li>✅ <strong>Donors alternativos:</strong> Probar diferentes pools de control (Figure A2-A5)</li>
+                    <li>✅ <strong>Condados fronterizos:</strong> Border analysis (Table A1)</li>
+                    <li>✅ <strong>Individual-level data:</strong> PSID confirmación (Table A2)</li>
+                </ul>
+
+                <h3>6. Archivos Generados</h3>
+                <p><strong>Tablas CSV:</strong></p>
+                <ul>
+                    <li><code>descriptive_stats_overall.csv</code></li>
+                    <li><code>balance_pretreatment.csv</code></li>
+                    <li><code>lfpr_timeseries.csv</code></li>
+                    <li><code>changes_by_period.csv</code></li>
+                    <li><code>heterogeneity_gender.csv</code></li>
+                    <li><code>heterogeneity_age.csv</code></li>
+                </ul>
+
+                <p><strong>Figuras PNG:</strong></p>
+                <ul>
+                    <li><code>fig1_lfpr_timeseries.png</code> - Serie de tiempo principal</li>
+                    <li><code>fig2_diff_timeseries.png</code> - Brecha Texas - US</li>
+                    <li><code>fig3_heterogeneity_gender.png</code> - Heterogeneidad por género</li>
+                </ul>
+            </div>
+        </div>
+
+        <footer>
+            <p>📊 Reporte generado automáticamente desde análisis en Stata</p>
+            <p>🔬 Replication Games - Maestría en Economía | Octubre 2025</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tab switching
+        function showTab(tabName) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Load and plot time series data
+        async function loadData() {
+            try {
+                const response = await fetch('tables/lfpr_timeseries.csv');
+                const text = await response.text();
+                const data = d3.csvParse(text, d3.autoType);
+
+                // Filter to 1992-2007
+                const filteredData = data.filter(d => d.year >= 1992 && d.year <= 2007);
+
+                // Main time series plot
+                const trace1 = {
+                    x: filteredData.map(d => d.year),
+                    y: filteredData.map(d => d.lfpr_tx),
+                    name: 'Texas (tratado)',
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    line: {color: 'rgb(227, 26, 28)', width: 3},
+                    marker: {size: 8}
+                };
+
+                const trace2 = {
+                    x: filteredData.map(d => d.year),
+                    y: filteredData.map(d => d.lfpr_us),
+                    name: 'Resto de US (control)',
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    line: {color: 'rgb(51, 160, 44)', width: 2, dash: 'dash'},
+                    marker: {size: 6}
+                };
+
+                const layout1 = {
+                    title: 'Labor Force Participation Rate: Texas vs Resto de US',
+                    xaxis: {title: 'Año', dtick: 2},
+                    yaxis: {title: 'LFPR (%)', range: [64, 70]},
+                    shapes: [
+                        {type: 'line', x0: 1997.5, x1: 1997.5, y0: 64, y1: 70,
+                         line: {color: 'gray', width: 2, dash: 'dash'}},
+                        {type: 'line', x0: 2003.5, x1: 2003.5, y0: 64, y1: 70,
+                         line: {color: 'gray', width: 2, dash: 'dash'}}
+                    ],
+                    annotations: [
+                        {x: 1997.5, y: 69.5, text: 'HEL ←', showarrow: false, xanchor: 'left'},
+                        {x: 2003.5, y: 69.5, text: 'HELOC ←', showarrow: false, xanchor: 'left'}
+                    ],
+                    hovermode: 'x unified'
+                };
+
+                Plotly.newPlot('mainPlot', [trace1, trace2], layout1, {responsive: true});
+
+                // Difference plot
+                const trace3 = {
+                    x: filteredData.map(d => d.year),
+                    y: filteredData.map(d => d.diff_lfpr),
+                    name: 'Diferencia (TX - US)',
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    line: {color: 'rgb(178, 24, 43)', width: 3},
+                    marker: {size: 8}
+                };
+
+                const layout2 = {
+                    title: 'Brecha Texas - Resto de US',
+                    xaxis: {title: 'Año', dtick: 2},
+                    yaxis: {title: 'Diferencia en LFPR (pp)'},
+                    shapes: [
+                        {type: 'line', x0: 1992, x1: 2007, y0: 0, y1: 0,
+                         line: {color: 'gray', width: 1}},
+                        {type: 'line', x0: 1997.5, x1: 1997.5, y0: -2, y1: 3.5,
+                         line: {color: 'gray', width: 2, dash: 'dash'}},
+                        {type: 'line', x0: 2003.5, x1: 2003.5, y0: -2, y1: 3.5,
+                         line: {color: 'gray', width: 2, dash: 'dash'}}
+                    ],
+                    hovermode: 'x unified'
+                };
+
+                Plotly.newPlot('diffPlot', [trace3], layout2, {responsive: true});
+
+                // Also create a simple version for "datos" tab
+                Plotly.newPlot('timeseriesPlot', [trace1, trace2], layout1, {responsive: true});
+
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+
+        // Load heterogeneity data
+        async function loadHeterogeneity() {
+            try {
+                // Gender heterogeneity
+                const genderResponse = await fetch('tables/heterogeneity_gender.csv');
+                const genderText = await genderResponse.text();
+                const genderData = d3.csvParse(genderText, d3.autoType);
+
+                const periods = ['Pre', 'HEL', 'HELOC'];
+                const maleData = genderData.filter(d => d.gender === 'Male' && d.inlf_tx !== undefined);
+                const femaleData = genderData.filter(d => d.gender === 'Female' && d.inlf_tx !== undefined);
+
+                const trace1 = {
+                    x: periods.slice(0, maleData.length),
+                    y: maleData.map(d => d.inlf_tx * 100),
+                    name: 'Hombres',
+                    type: 'bar',
+                    marker: {color: 'rgb(106, 61, 154)'}
+                };
+
+                const trace2 = {
+                    x: periods.slice(0, femaleData.length),
+                    y: femaleData.map(d => d.inlf_tx * 100),
+                    name: 'Mujeres',
+                    type: 'bar',
+                    marker: {color: 'rgb(202, 178, 214)'}
+                };
+
+                const layout = {
+                    title: 'LFPR en Texas por Género y Período',
+                    xaxis: {title: 'Período'},
+                    yaxis: {title: 'LFPR (%)'},
+                    barmode: 'group'
+                };
+
+                Plotly.newPlot('genderPlot', [trace1, trace2], layout, {responsive: true});
+
+                // Age heterogeneity
+                const ageResponse = await fetch('tables/heterogeneity_age.csv');
+                const ageText = await ageResponse.text();
+                const ageData = d3.csvParse(ageText, d3.autoType);
+
+                const age1 = ageData.filter(d => d.age_group === '16-24' && d.inlf_tx !== undefined);
+                const age2 = ageData.filter(d => d.age_group === '25-54' && d.inlf_tx !== undefined);
+                const age3 = ageData.filter(d => d.age_group === '55+' && d.inlf_tx !== undefined);
+
+                const traceAge1 = {
+                    x: periods.slice(0, age1.length),
+                    y: age1.map(d => d.inlf_tx * 100),
+                    name: '16-24',
+                    type: 'bar',
+                    marker: {color: 'rgb(158, 202, 225)'}
+                };
+
+                const traceAge2 = {
+                    x: periods.slice(0, age2.length),
+                    y: age2.map(d => d.inlf_tx * 100),
+                    name: '25-54',
+                    type: 'bar',
+                    marker: {color: 'rgb(49, 130, 189)'}
+                };
+
+                const traceAge3 = {
+                    x: periods.slice(0, age3.length),
+                    y: age3.map(d => d.inlf_tx * 100),
+                    name: '55+',
+                    type: 'bar',
+                    marker: {color: 'rgb(8, 48, 107)'}
+                };
+
+                const layoutAge = {
+                    title: 'LFPR en Texas por Edad y Período',
+                    xaxis: {title: 'Período'},
+                    yaxis: {title: 'LFPR (%)'},
+                    barmode: 'group'
+                };
+
+                Plotly.newPlot('agePlot', [traceAge1, traceAge2, traceAge3], layoutAge, {responsive: true});
+
+            } catch (error) {
+                console.error('Error loading heterogeneity data:', error);
+            }
+        }
+
+        // Load period comparison table
+        async function loadPeriodTable() {
+            try {
+                const response = await fetch('tables/changes_by_period.csv');
+                const text = await response.text();
+                const data = d3.csvParse(text, d3.autoType);
+
+                let tableHTML = '<table><thead><tr><th>Período</th><th>LFPR Texas</th><th>LFPR US</th><th>Diferencia (TX-US)</th></tr></thead><tbody>';
+
+                const periodNames = ['Pre (1992-1997)', 'Post-HEL (1998-2003)', 'Post-HELOC (2004-2007)'];
+
+                data.forEach((row, i) => {
+                    tableHTML += `<tr>
+                        <td>${periodNames[i]}</td>
+                        <td>${(row.lfpr_tx).toFixed(2)}%</td>
+                        <td>${(row.lfpr_us).toFixed(2)}%</td>
+                        <td>${(row.diff).toFixed(2)} pp</td>
+                    </tr>`;
+                });
+
+                tableHTML += '</tbody></table>';
+                document.getElementById('periodTable').innerHTML = tableHTML;
+
+            } catch (error) {
+                console.error('Error loading period table:', error);
+            }
+        }
+
+        // Load descriptive statistics table
+        async function loadDescriptiveTable() {
+            try {
+                const response = await fetch('tables/descriptive_stats_overall.csv');
+                const text = await response.text();
+                const data = d3.csvParse(text, d3.autoType);
+
+                const row = data[0];
+
+                const variables = [
+                    {code: 'lfpr', name: 'Labor Force Participation Rate', source: 'BLS-LAUS', isPct: true},
+                    {code: 'wage', name: 'Log real wage (manufacturing)', source: 'BLS', isPct: false},
+                    {code: 'tax', name: 'State average income tax rate', source: 'NBER TAXSIM', isPct: true},
+                    {code: 'hpi', name: 'Log house price index', source: 'FHFA', isPct: false},
+                    {code: 'pop', name: 'State population', source: 'BEA', isPct: false}
+                ];
+
+                let tableHTML = '';
+                variables.forEach(v => {
+                    const mean = v.isPct ? (row[`mean_${v.code}`]).toFixed(2) + '%' : (row[`mean_${v.code}`]).toFixed(3);
+                    const sd = v.isPct ? (row[`sd_${v.code}`]).toFixed(2) : (row[`sd_${v.code}`]).toFixed(3);
+                    const min = v.isPct ? (row[`min_${v.code}`]).toFixed(2) : (row[`min_${v.code}`]).toFixed(2);
+                    const max = v.isPct ? (row[`max_${v.code}`]).toFixed(2) : (row[`max_${v.code}`]).toFixed(2);
+
+                    tableHTML += `<tr>
+                        <td><code>${v.code === 'wage' ? 'lnrahem' : v.code === 'tax' ? 'sttaxr' : v.code === 'hpi' ? 'lnhpifhfa' : v.code === 'pop' ? 'beapop' : v.code}</code></td>
+                        <td>${v.name}</td>
+                        <td>${mean}</td>
+                        <td>${sd}</td>
+                        <td>${min}</td>
+                        <td>${max}</td>
+                        <td>${v.source}</td>
+                    </tr>`;
+                });
+
+                document.getElementById('descriptiveTableBody').innerHTML = tableHTML;
+
+            } catch (error) {
+                console.error('Error loading descriptive stats:', error);
+                document.getElementById('descriptiveTableBody').innerHTML = '<tr><td colspan="7" style="text-align: center; color: red;">Error cargando datos</td></tr>';
+            }
+        }
+
+        // Load balance table
+        async function loadBalanceTable() {
+            try {
+                const response = await fetch('tables/balance_pretreatment.csv');
+                const text = await response.text();
+                const data = d3.csvParse(text, d3.autoType);
+
+                const txData = data.find(d => d.group === 'Texas');
+                const usData = data.find(d => d.group === 'Rest of US');
+
+                // Try to load p-values (may not exist yet)
+                let pvalues = {};
+                try {
+                    const pvalResponse = await fetch('tables/balance_pvalues.csv');
+                    const pvalText = await pvalResponse.text();
+                    const pvalData = d3.csvParse(pvalText, d3.autoType);
+                    pvalData.forEach(row => {
+                        pvalues[row.variable] = row.pvalue;
+                    });
+                } catch (e) {
+                    console.log('P-values not available yet');
+                }
+
+                // Helper function to get significance stars
+                function getStars(pval) {
+                    if (pval === undefined) return 'n/a';
+                    if (pval < 0.01) return '***';
+                    if (pval < 0.05) return '**';
+                    if (pval < 0.10) return '*';
+                    return 'n.s.';
+                }
+
+                // Create balance table
+                const variables = [
+                    {key: 'lfpr', name: 'LFPR', isPct: true},
+                    {key: 'lnrahem', name: 'Log wage (manuf)', isPct: false},
+                    {key: 'sttaxr', name: 'State tax rate', isPct: true},
+                    {key: 'lnhpifhfa', name: 'Log HPI', isPct: false},
+                    {key: 'age', name: 'Average age', isPct: false},
+                    {key: 'female', name: 'Share female', isPct: true},
+                    {key: 'married', name: 'Share married', isPct: true},
+                    {key: 'child', name: 'Share w/ children', isPct: true},
+                    {key: 'white', name: 'Share white', isPct: true},
+                    {key: 'black', name: 'Share black', isPct: true},
+                    {key: 'hsgrad', name: 'Share HS grad', isPct: true},
+                    {key: 'collegeplus', name: 'Share college+', isPct: true}
+                ];
+
+                let tableHTML = '';
+                variables.forEach(v => {
+                    const txVal = txData[v.key];
+                    const usVal = usData[v.key];
+                    const diff = txVal - usVal;
+                    const pval = pvalues[v.key];
+
+                    const txStr = v.isPct ? (txVal * 100).toFixed(2) + '%' : txVal.toFixed(2);
+                    const usStr = v.isPct ? (usVal * 100).toFixed(2) + '%' : usVal.toFixed(2);
+                    const diffStr = v.isPct ? (diff * 100).toFixed(2) + ' pp' : diff.toFixed(2);
+                    const pvalStr = pval !== undefined ? pval.toFixed(3) : 'n/a';
+                    const stars = getStars(pval);
+
+                    tableHTML += `<tr>
+                        <td><code>${v.key}</code> ${v.name}</td>
+                        <td>${txStr}</td>
+                        <td>${usStr}</td>
+                        <td>${diffStr}</td>
+                        <td>${pvalStr}</td>
+                        <td><strong>${stars}</strong></td>
+                    </tr>`;
+                });
+
+                document.getElementById('balanceTableBody').innerHTML = tableHTML;
+
+                // Create a bar chart comparing Texas vs US on key variables
+                const chartVars = ['lfpr', 'lnrahem', 'lnhpifhfa', 'age'];
+                const varNames = ['LFPR', 'Log Wage', 'Log HPI', 'Edad'];
+
+                const trace1 = {
+                    x: varNames,
+                    y: chartVars.map(v => txData[v]),
+                    name: 'Texas',
+                    type: 'bar',
+                    marker: {color: 'rgb(227, 26, 28)'}
+                };
+
+                const trace2 = {
+                    x: varNames,
+                    y: chartVars.map(v => usData[v]),
+                    name: 'Resto de US',
+                    type: 'bar',
+                    marker: {color: 'rgb(51, 160, 44)'}
+                };
+
+                const layout = {
+                    title: 'Balance de Covariables Clave Pre-Tratamiento (1992-1997)',
+                    xaxis: {title: 'Variable'},
+                    yaxis: {title: 'Valor'},
+                    barmode: 'group'
+                };
+
+                Plotly.newPlot('balancePlot', [trace1, trace2], layout, {responsive: true});
+
+            } catch (error) {
+                console.error('Error loading balance data:', error);
+                document.getElementById('balanceTableBody').innerHTML = '<tr><td colspan="4" style="text-align: center; color: red;">Error cargando datos</td></tr>';
+            }
+        }
+
+        // Initialize all plots when page loads
+        window.addEventListener('load', () => {
+            loadData();
+            loadHeterogeneity();
+            loadPeriodTable();
+            loadDescriptiveTable();
+            loadBalanceTable();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+# ============================================
+# .gitignore for Economics Replication Package
+# ============================================
+
+# ==================
+# Claude AI files
+# ==================
+.claude/
+.claude_history
+*.claude
+.aider*
+
+# ==================
+# MacOS System Files
+# ==================
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# ==================
+# Stata Temporary Files
+# ==================
+*.log
+*.smcl
+*.gph
+*.stbcal
+*.bak
+~*
+
+# ==================
+# R Temporary Files
+# ==================
+.Rhistory
+.RData
+.Rproj.user
+.Rapp.history
+*.Rproj
+*.rds
+*.rda
+Rplots.pdf
+
+# ==================
+# Python
+# ==================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+*.egg-info/
+dist/
+build/
+
+# ==================
+# Data Files (optional - uncomment if data is too large)
+# ==================
+# Uncomment these lines if your data files are too large for GitHub
+# data/*.dta
+# data/*.csv
+# data/raw data/
+# results/eda/*.html
+# Keep only documentation
+
+# ==================
+# Large output files
+# ==================
+*.pdf
+!docs/*.pdf
+results/figures/*.eps
+results/figures/*.png
+results/tables/*.tex
+
+# ==================
+# Temporary and backup files
+# ==================
+*~
+*.tmp
+*.temp
+*.swp
+*.swo
+*~.nib
+*.autosave
+desktop.ini
+Thumbs.db
+
+# ==================
+# IDE and Editor files
+# ==================
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.code-workspace
+
+# ==================
+# Node modules (if using npm for reports)
+# ==================
+node_modules/
+package-lock.json
+yarn.lock
+
+# ==================
+# Logs and databases
+# ==================
+*.log
+logs/
+*.sql
+*.sqlite
+*.db
+
+# ==================
+# OS generated files
+# ==================
+ehthumbs.db
+Thumbs.db
+
+# ==================
+# Specific files to ignore
+# ==================
+# Archivos con rutas windows incorrectas
+C:\*
+
+# Archivos temporales específicos del proyecto
+results\replication.log

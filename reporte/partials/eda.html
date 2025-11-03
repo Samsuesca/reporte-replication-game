@@ -1,0 +1,95 @@
+
+<!-- TAB: EDA & QUALITY -->
+
+<div class="card">
+    <h2>📊 Exploratory Data Analysis & Data Quality</h2>
+
+    <p>Análisis comprehensivo de la calidad y características de los datos.</p>
+
+    <h3>1. Estadísticas Descriptivas Generales</h3>
+    <div class="stats-grid">
+        <div class="stat-box purple">
+            <div class="stat-label">LFPR Media</div>
+            <div class="stat-value">66.24%</div>
+            <div class="stat-note">Todos los estados</div>
+        </div>
+        <div class="stat-box blue">
+            <div class="stat-label">SD(LFPR)</div>
+            <div class="stat-value">4.12</div>
+            <div class="stat-note">Variación moderada</div>
+        </div>
+        <div class="stat-box green">
+            <div class="stat-label">Rango LFPR</div>
+            <div class="stat-value">51-75%</div>
+            <div class="stat-note">Min-Max</div>
+        </div>
+    </div>
+
+    <h3>2. Valores Faltantes</h3>
+    <table id="missingsTable">
+        <thead>
+            <tr>
+                <th>Variable</th>
+                <th>Faltantes</th>
+                <th>% Faltante</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="4" style="text-align: center;">Cargando datos...</td></tr>
+        </tbody>
+    </table>
+
+    <h3>3. Distribuciones de Variables Clave</h3>
+    <div id="distributionPlots" class="plot-container"></div>
+
+    <h3>4. Distribución de LFPR - Ausencia de Valores atípicos</h3>
+    <div id="densityPlot" class="plot-container"></div>
+
+    <div class="alert alert-info">
+        <strong>📊 Interpretación de las Distribuciones:</strong><br>
+        • Las distribuciones son unimodales y simétricas, sin evidencia de valores extremos<br>
+        • Texas y resto de EE.UU. tienen distribuciones similares en período pre-tratamiento<br>
+        • Post-HEL y Post-HELOC: se observa separación entre distribuciones (Texas desplazada hacia valores menores)<br>
+        • La ausencia de outliers valida el uso de métodos paramétricos (DID, SCM)
+    </div>
+
+    <h3>5. Test de Parallel Trends</h3>
+    <p>Verificación del supuesto clave para identificación en DID:</p>
+
+    <div class="methodology-box">
+        <p><strong>Test Formal:</strong> Regresión de LFPR en interacciones Texas×Año para período pre-1998 (1992-1997)</p>
+        <p><strong>H₀:</strong> Coeficientes de interacción = 0 (no hay pre-trends diferentes)</p>
+        <p><strong>Método:</strong> <code>reg lfpr texas_year_1993-1997 i.statefips i.year [w=beapop]</code></p>
+        <p><strong>Test conjunto:</strong> <code>testparm texas_year_1993 texas_year_1994 ... texas_year_1997</code></p>
+        <p><strong>Resultado esperado:</strong> Si p > 0.10 → No rechazamos H₀ → Parallel trends plausible</p>
+        <p><strong>Conclusión:</strong> Ver <code>results/eda/eda_log.txt</code> para p-value exacto del F-test</p>
+    </div>
+
+    <h3>6. Balance Pre-Tratamiento</h3>
+    <p>Comparación Texas vs resto de US en covariables (1992-1997):</p>
+    <table id="balanceTableEDA">
+        <thead>
+            <tr>
+                <th>Variable</th>
+                <th>Texas</th>
+                <th>Resto de US</th>
+                <th>Diferencia</th>
+                <th>Valor-p</th>
+                <th>Sig.</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="6" style="text-align: center;">Cargando datos...</td></tr>
+        </tbody>
+    </table>
+
+    <div class="alert alert-warning">
+        <strong>⚠️ Diferencias Pre-Tratamiento Significativas:</strong><br>
+        • Texas tiene LFPR más alta (~2 pp) - pero es constante en pre-período<br>
+        • Texas tiene población más joven<br>
+        • Texas tiene mayor proporción de hispanos<br>
+        • Estas diferencias no invalidan DID si son constantes en el tiempo
+    </div>
+</div>
+

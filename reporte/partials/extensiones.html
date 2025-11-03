@@ -1,0 +1,420 @@
+<div class="card">
+    <h2>🎯 Profundización del Paper: Análisis Crítico y Extensiones Propuestas</h2>
+
+    <div class="lead-paragraph">
+        Kumar & Liang (2024) han realizado un trabajo empírico robusto, pero como todo paper, existen áreas que pueden
+        profundizarse, mecanismos que explorar con mayor detalle, y extensiones que fortalecerían la validez externa
+        de sus hallazgos. A continuación, presento <strong>algunas extensiones que encontre relevantes teóricamente</strong>
+    </div>
+
+    <h3>📈 CATEGORÍA I: Validez Temporal y Crisis Financiera</h3>
+
+    <div class="extension-box">
+        <h4>1. Extender Análisis Post-2007: ¿Qué Pasó Durante la Gran Recesión?</h4>
+
+        <p><strong>⚖️ Fundamento Teórico:</strong></p>
+        <p>El modelo de <strong>Kaplan & Violante (2014)</strong> distingue entre "wealthy hand-to-mouth" households
+        (alto wealth ilíquido, bajo liquid assets) y "poor hand-to-mouth" (bajo total wealth). Durante 2008-2012,
+        el colapso de precios de vivienda transformó el primero en el segundo, eliminando el canal de home equity extraction. 
+        Extender la ventana temporal post-2007 permitiría evaluar la persistencia o reversión de los efectos estimados por Kumar & Liang (2024).
+         A la luz del modelo de Kaplan & Violante (2014), la hipótesis plausible es que el colapso del valor de la vivienda y 
+         la pérdida de liquidez transformaron a muchos hogares de “wealthy hand-to-mouth” en “poor hand-to-mouth”, 
+         restableciendo la restricción de liquidez y generando una respuesta laboral opuesta a la observada antes de la crisis.</p>
+
+        <p><strong>🔬 Hipótesis Contrastables:</strong></p>
+        <ul>
+            <li><strong>H1 (Reversión):</strong> El efecto negativo en LFPR se revierte durante 2008-2012 cuando home equity
+                desaparece. Familias deben volver al mercado laboral para compensar pérdida de wealth.</li>
+            <li><strong>H2 (Persistencia por Deuda):</strong> Si las familias acumularon deuda 1997-2007 usando HELs/HELOCs,
+                el efecto persiste o se amplifica post-2008 por <strong>debt overhang</strong> (necesidad de pagar deuda existente).</li>
+            <li><strong>H3 (Heterogeneidad):</strong> Efectos diferenciados por timing de extracción: early borrowers (1997-2003)
+                vs late borrowers (2004-2007) enfrentan shocks distintos.</li>
+
+        </ul>
+
+        <p><strong>📊 Estrategia Empírica:</strong></p>
+        <ul>
+            <li>Extender panel 2008-2020 usando BLS-LAUS (públicamente disponible y que ya se cuenta con el)</li>
+
+        </ul>
+
+        <p><strong>📚  Literatura En Consulta:</strong></p>
+        <ul>
+            <li><strong>Kaplan & Violante (2014):</strong> "A Model of the Consumption Response to Fiscal Stimulus Payments" - Distingue tipos de hogares de consumo inmediato.</li>
+            <li><strong>Hurst & Stafford (2004):</strong> Efectos del home equity borrowing en consumo y labor supply pre-crisis</li>
+            <li><strong>Charles et al. (2019):</strong> "Housing Booms, Labor Market Outcomes, and Educational Attainment"</li>
+        </ul>
+
+        <p><strong>🎯 Importancia:</strong> Distinguir entre wealth effect transitorio vs comportamiento forward-looking de hogares.</p>
+        <p><strong>Dificultad:</strong> <span class="badge badge-warning">Media</span> (datos disponibles, requiere cuidado con cambios composicionales post-crisis)</p>
+    </div>
+
+    <div class="extension-box">
+        <h4>2. Análisis de Políticas Concurrentes en Texas: ¿Confounders Omitidos?</h4>
+
+        <p><strong>⚖️ Fundamento Teórico:</strong></p>
+        <p>Supuesto clave de DID: <strong>unconfoundedness</strong> - no hay otros tratamientos correlacionados temporalmente
+        con 1997 y 2003. El paper aborda esto parcialmente, pero puede profundizarse.</p>
+
+        <p><strong>🔍 Políticas Potencialmente Confusoras:</strong></p>
+        <ul>
+            <li><strong>Tax Policy:</strong> Texas Property Tax Reform (1997) - ¿Reducciones en property tax coinciden con HEL?
+                <ul>
+                    <li>Fuente: Texas Comptroller of Public Accounts</li>
+                    <li>Expectativa: ↓property tax → ↑disposable income → posible ↓LFPR (confounding positivo)</li>
+                </ul>
+            </li>
+            <li><strong>Education Policy:</strong> Texas Education Code amendments (1995-2003)
+                <ul>
+                    <li>¿Cambios en school funding afectan decisión de madres de permanecer home?</li>
+                    <li>Heterogeneidad por género puede capturar esto (mujeres responden más)</li>
+                </ul>
+            </li>
+            <li><strong>Minimum Wage:</strong> Federal minimum wage aumentó 1996-1997 ($4.75 → $5.15)
+                <ul>
+                    <li>Podría afectar LFPR de low-skill workers (disemployment effect)</li>
+                    <li>Test: ¿Efecto más fuerte en low-education groups? (El paper encuentra lo contrario)</li>
+                </ul>
+            </li>
+            <li><strong>Welfare Reform:</strong> Personal Responsibility Act (1996) - TANF implementation
+                <ul>
+                    <li>Work requirements más estrictos → ↑LFPR (efecto opuesto al observado)</li>
+                    <li>Sugiere que HEL domina welfare reform effects</li>
+                </ul>
+            </li>
+        </ul>
+
+        <p><strong>📊 Estrategia Empírica:</strong></p>
+        <ul>
+            <li>Construir <strong>policy database</strong> de Texas 1990-2010 (taxes, education, welfare, labor laws)</li>
+            <li>Synthetic Control con <strong>policy-adjusted predictors</strong>: incluir policy variables en X</li>
+            <li>Placebo geográfico: Aplicar SCM a estados con políticas similares pero sin HEL reform</li>
+        </ul>
+
+        <p><strong>📚 Literatura En Consulta:</strong></p>
+        <ul>
+            <li><strong>Abadie (2021):</strong> "Using Synthetic Controls: Feasibility, Data Requirements, and Methodological Aspects"</li>
+        </ul>
+
+        <p><strong>🎯 Importancia:</strong> Fortalece validez interna verificando que HEL es el driver causal, no políticas correlacionadas.</p>
+        <p><strong>Dificultad:</strong> <span class="badge badge-danger">Alta</span> (requiere research extensivo de políticas estatales)</p>
+    </div>
+
+    <h3>🔬 CATEGORÍA II: Mecanismos Económicos</h3>
+
+    <div class="extension-box">
+        <h4>3. Mediation Analysis: Descomposición del Wealth Effect</h4>
+
+        <p><strong>⚖️ Fundamento Teórico:</strong></p>
+        <p>El paper sugiere que <strong>house prices</strong> son el mecanismo principal (citando Zevelev 2021), pero no
+        cuantifica formalmente la proporción del efecto mediado. El framework de <strong>VanderWeele (2015)</strong>
+        permite descomponer efectos causales:</p>
+
+        <div class="equation-display">
+            Total Effect = Natural Direct Effect (NDE) + Natural Indirect Effect (NIE)
+        </div>
+
+        <p><strong>📊 Estrategia Empírica (Causal Mediation):</strong></p>
+        <ul>
+            <li><strong>Paso 1 (Total Effect):</strong>
+                <code>LFPR_st = β₁(Texas × Post) + α_s + γ_t + ε_st</code>
+            </li>
+            <li><strong>Paso 2 (Mediator Model):</strong>
+                <code>HPI_st = λ(Texas × Post) + α_s + γ_t + u_st</code>
+            </li>
+            <li><strong>Paso 3 (Direct Effect):</strong>
+                <code>LFPR_st = β₂(Texas × Post) + θ(HPI_st) + α_s + γ_t + v_st</code>
+            </li>
+            <li><strong>Paso 4 (Calcular NIE):</strong>
+                NIE = λ × θ (efecto indirecto vía house prices)
+            </li>
+            <li><strong>Paso 5 (Proportion Mediated):</strong>
+                PM = NIE / Total Effect = (λθ) / β₁
+            </li>
+        </ul>
+
+        <p><strong>🔎 Mediadores Adicionales a Explorar:</strong></p>
+        <ul>
+            <li><strong>Home equity debt:</strong> ¿Cuánto equity extrajeron efectivamente? (Calibrar con aggregate data de FHFA)</li>
+            <li><strong>Consumption:</strong> Personal consumption expenditures por estado (BEA) - ¿HEL → ↑consumption → ↓labor supply?</li>
+            <li><strong>Fertility:</strong> Birth rates (CDC) - ¿Familias tienen más hijos cuando credit-constrained relajan? (Lovenheim & Mumford 2013)</li>
+        </ul>
+
+        <p><strong>📚 Literatura Relacionada:</strong></p>
+        <ul>
+            <li><strong>Zevelev (2021):</strong> "Higher Home Equity Helped Texas Weather the Storm" (citado en paper)</li>
+            <li><strong>Imai et al. (2010):</strong> "A General Approach to Causal Mediation Analysis" (método estadístico)</li>
+        </ul>
+
+        <p><strong>🎯 Importancia:</strong> Cuantificar % del efecto que opera vía diferentes canales → priorizar políticas.</p>
+        <p><strong>Dificultad:</strong> <span class="badge badge-success">Baja</span> (datos ya disponibles en el dataset principal)</p>
+    </div>
+
+    <div class="extension-box">
+        <h4>4. Entrepreneurship como Canal Alternativo: Self-Employment vs Employee Labor Supply</h4>
+
+        <p><strong>⚖️ Fundamento Teórico:</strong></p>
+        <p>La literatura de <strong>entrepreneurship y credit constraints</strong> (Evans & Jovanovic 1989, Hurst & Lusardi 2004)
+        documenta que acceso a capital es el principal barrier para startup creation. Si HEL/HELOC facilitaron entrepreneurship
+        en Texas, la caída en LFPR podría reflejar:</p>
+
+        <ul>
+            <li><strong>Transitions:</strong> Workers dejan empleos asalariados (counted in LFPR) para iniciar negocios (self-employed, también en LFPR)</li>
+            <li><strong>Pero:</strong> CPS distingue entre empleados y self-employed. Si HEL → ↑self-employment, deberíamos verlo</li>
+            <li><strong>Hipótesis Alternativa:</strong> HEL financia "life entrepreneurs" (ej. stay-at-home parents que venden online) → out of labor force</li>
+        </ul>
+
+        <p><strong>📊 Estrategia Empírica:</strong></p>
+        <ul>
+            <li><strong>Dataset:</strong> <code>state_by_firm_age.csv</code> (Business Dynamics Statistics, ya descargado)</li>
+            <li><strong>Outcomes:</strong>
+                <ul>
+                    <li><code>firm_entry_rate</code>: Tasa de creación de nuevas empresas</li>
+                    <li><code>job_creation_rate</code>: Nuevos empleos creados</li>
+                    <li><code>estabs_entry_rate</code>: Nuevos establishments</li>
+                </ul>
+            </li>
+            <li><strong>Especificación:</strong>
+                <code>firm_entry_st = β(Texas × Post) + α_s + γ_t + ε_st</code>
+            </li>
+            <li><strong>Predicción:</strong> β > 0 si HEL → ↑entrepreneurship (supporting hypothesis)</li>
+            <li><strong>Decomposición:</strong>
+                <ul>
+                    <li>Calcular <code>self_employed / total_employed</code> ratio por estado (CPS IPUMS)</li>
+                    <li>Si ratio aumenta en Texas post-1997 → parte del efecto LFPR es composicional</li>
+                </ul>
+            </li>
+        </ul>
+
+        <p><strong>🔎 Heterogeneidad por Sector:</strong></p>
+        <ul>
+            <li>¿Firm entry concentrado en <strong>home-based businesses</strong> (consulting, e-commerce, services)?</li>
+            <li>¿O en <strong>retail/construction</strong> (aprovechando housing boom)?</li>
+            <li>Usar NAICS industry codes en BDS para identificar sectores financiados con home equity</li>
+        </ul>
+
+        <p><strong>📚 Literatura Relacionada:</strong></p>
+        <ul>
+            <li><strong>Evans & Jovanovic (1989):</strong> "An Estimated Model of Entrepreneurial Choice under Liquidity Constraints"</li>
+            <li><strong>Hurst & Lusardi (2004):</strong> "Liquidity Constraints, Household Wealth, and Entrepreneurship"</li>
+            <li><strong>Adelino et al. (2015):</strong> "House Prices, Collateral, and Self-Employment" (directly relevant!)</li>
+            <li><strong>Schmalz et al. (2017):</strong> "Housing Collateral and Entrepreneurship"</li>
+        </ul>
+
+        <p><strong>🎯 Importancia:</strong> Distinguir entre wealth effect puro vs reallocation hacia entrepreneurship.</p>
+        <p><strong>Dificultad:</strong> <span class="badge badge-warning">Media</span> (datos ya descargados, requiere merge cuidadoso)</p>
+    </div>
+
+ 
+
+    <h3>🎯 CATEGORÍA III: Robustez y Validación de Identificación</h3>
+
+    <div class="extension-box">
+        <h4>5. Leave-One-Out Sensitivity: ¿Resultados Robustos a Donor Pool?</h4>
+
+        <p><strong>⚖️ Fundamento Teórico:</strong></p>
+        <p>Synthetic Control asigna pesos a estados control para crear "Texas sintético". Si los resultados dependen
+        críticamente de UN estado específico → fragilidad. <strong>Abadie et al. (2015)</strong> recomiendan:</p>
+
+        <p><strong>📊 Estrategia Empírica:</strong></p>
+        <ul>
+            <li><strong>Leave-One-Out SCM:</strong> Para cada estado i ∈ donor pool:
+                <ul>
+                    <li>Re-estimar SCM excluyendo estado i</li>
+                    <li>Guardar treatment effect estimate β̂₋ᵢ</li>
+                    <li>Calcular: <code>Δᵢ = |β̂ - β̂₋ᵢ|</code> (sensitivity)</li>
+                </ul>
+            </li>
+            <li><strong>Threshold:</strong> Si Δᵢ > 0.5 pp → estado i es "influential"</li>
+            <li><strong>Pesos SCM:</strong> Identificar estados con wᵢ > 0.2 (más del 20% de peso) → examinar si son similares a Texas</li>
+        </ul>
+
+        <p><strong>🔎 Estados Candidatos a Investigar:</strong></p>
+        <ul>
+            <li><strong>California:</strong> Grande, economía diversa, pero muy diferente en políticas</li>
+            <li><strong>Florida:</strong> Sin income tax (similar), population growth (similar), pero diferente industrial structure</li>
+            <li><strong>Energy states:</strong> North Dakota, Wyoming, Alaska (oil-dependent como Texas, pero mucho más pequeños)</li>
+        </ul>
+
+        <p><strong>📊 Visualización:</strong></p>
+        <ul>
+            <li>Plot: β̂₋ᵢ vs i (todos los 49 estados)</li>
+            <li>Banda de confianza: [β̂ - 0.2, β̂ + 0.2]</li>
+            <li>Si todos β̂₋ᵢ caen dentro → robustez alta</li>
+        </ul>
+
+        <p><strong>📚 Literatura Relacionada en Consulta:</strong></p>
+        <ul>
+            <li><strong>Abadie et al. (2015):</strong> "Comparative Politics and the Synthetic Control Method"</li>
+            <li><strong>Ferman & Pinto (2021):</strong> "Inference in Differences-in-Differences with Few Treated Units"</li>
+        </ul>
+
+        <p><strong>🎯 Importancia:</strong> Verificar que resultados no driven por estados atípicos con mucho peso.</p>
+        <p><strong>Dificultad:</strong> <span class="badge badge-warning">Media</span> (loop sobre estados, 50 estimaciones)</p>
+    </div>
+
+    <div class="extension-box">
+        <h4>6. Matching States por Pre-Trends: Comparadores más Creíbles</h4>
+
+        <p><strong>⚖️ Fundamento Teórico:</strong></p>
+        <p>SCM tradicional minimiza MSPE de <strong>niveles</strong> pre-tratamiento. Pero Kellogg et al. (2021) argumentan
+        que matching en <strong>trends</strong> es más importante para validez de parallel trends assumption.</p>
+
+        <p><strong>📊 Estrategia Empírica:</strong></p>
+        <ul>
+            <li><strong>Paso 1:</strong> Calcular pre-treatment trend para cada estado:
+                <ul>
+                    <li>Regresión: <code>LFPR_st = β_s × year + α_s + ε_st</code> para t ∈ [1992,1996]</li>
+                    <li>Guardar β̂_s (slope de Texas y cada control)</li>
+                </ul>
+            </li>
+            <li><strong>Paso 2:</strong> Definir "similar trend states":
+                <ul>
+                    <li>Estados con |β̂_s - β̂_Texas| < threshold (ej. 0.1 pp per year)</li>
+                    <li>Crear restricted donor pool</li>
+                </ul>
+            </li>
+            <li><strong>Paso 3:</strong> Re-estimar SCM solo con "similar trend states"</li>
+            <li><strong>Paso 4:</strong> Comparar estimate con SCM original:
+                <ul>
+                    <li>Si similar → robustez</li>
+                    <li>Si muy diferente → original SCM estaba forzando match en levels pero no trends</li>
+                </ul>
+            </li>
+        </ul>
+
+        <p><strong>🔎 Alternativa: Dynamic Weighting Scheme</strong></p>
+        <ul>
+            <li>En lugar de matching solo pre-treatment <strong>average</strong>, match <strong>toda la trayectoria</strong></li>
+            <li>Usar <strong>functional data analysis</strong> (Hsiao et al. 2012) para comparar curvas completas</li>
+        </ul>
+
+        <p><strong>📚 Literatura en Consulta:</strong></p>
+        <ul>
+            <li><strong>Kellogg et al. (2021):</strong> "Combining Matching and Synthetic Controls"</li>
+            <li><strong>Hsiao et al. (2012):</strong> "Panel Data Analysis—Advantages and Challenges"</li>
+        </ul>
+
+        <p><strong>🎯 Importancia:</strong> Asegurar comparabilidad en dimensión más importante (trends, no solo levels).</p>
+        <p><strong>Dificultad:</strong> <span class="badge badge-warning">Media</span> (requiere programación custom de pesos)</p>
+    </div>
+
+    <h3>🌍 CATEGORÍA IV: Contexto Económico y Spillovers</h3>
+
+    <div class="extension-box">
+        <h4>7. Oil Price Shocks y Confounding: Texas como Energy State</h4>
+
+        <p><strong>⚖️ Fundamento Teórico:</strong></p>
+        <p>Texas es el mayor productor de petróleo US. El periodo 2003-2007 coincide con <strong>oil boom</strong>
+        (WTI: $30 en 2003 → $140 en 2008). Black et al. (2005) documentan efectos significativos de oil shocks en
+        employment local en energy-producing regions.</p>
+
+        <p><strong>🔬 Pregunta Crítica:</strong></p>
+        <p>¿El efecto post-2003 (Post-HELOC) es amplificado por wealth effect del petróleo, confundiendo la estimación?</p>
+
+        <p><strong>📊 Estrategia Empírica:</strong></p>
+        <ul>
+            <li><strong>Triple-Difference con Energy States:</strong>
+                <ul>
+                    <li>Identificar otros "energy states": North Dakota, Wyoming, Alaska, Oklahoma, Louisiana</li>
+                    <li>Especificación: <code>LFPR = β₁(Texas×Post) + β₂(EnergyState×Post) + β₃(Texas×Post×Oil_Price) + FE</code></li>
+                    <li>Si β₃ significativo → oil confounding</li>
+                    <li>Si β₂ similar a β₁ → todos energy states reducen LFPR (no específico a HEL)</li>
+                </ul>
+            </li>
+            <li><strong>Heterogeneidad Geográfica dentro de Texas:</strong>
+                <ul>
+                    <li>Usar county-level data</li>
+                    <li>Clasificar condados por <code>oil_employment_share</code> (Permian Basin vs Dallas metro)</li>
+                    <li>Predicción: Si oil es driver, efecto concentrado en oil counties</li>
+                    <li>Hallazgo esperado: Si HEL es driver, efecto difuso en todos counties</li>
+                </ul>
+            </li>
+        </ul>
+
+        <p><strong>🔎 Variables de Control:</strong></p>
+        <ul>
+            <li><code>oil_price_wti</code>: Precio WTI mensual (ya en dataset)</li>
+            <li><code>sharemining</code>: Employment share en mining/oil extraction (BLS)</li>
+            <li><code>oil_production_state</code>: Barriles producidos por estado (EIA)</li>
+        </ul>
+
+        <p><strong>📚 Literatura Relacionada:</strong></p>
+        <ul>
+            <li><strong>Black et al. (2005):</strong> "The Economic Impact of the Coal Boom and Bust"</li>
+            <li><strong>Weber (2012):</strong> "The Effect of Natural Gas Production on U.S. Employment"</li>
+            <li><strong>Allcott & Keniston (2018):</strong> "Dutch Disease or Agglomeration? The Local Economic Effects of Oil and Gas"</li>
+        </ul>
+
+        <p><strong>🎯 Importancia:</strong> Separar efecto de HEL de confounding por oil boom (crucial para policy implications).</p>
+        <p><strong>Dificultad:</strong> <span class="badge badge-warning">Media</span> (datos EIA públicos, requiere geo-matching)</p>
+    </div>
+
+    <div class="extension-box">
+        <h4>8. Spillovers Espaciales: Synthetic Control con Estructura Geográfica</h4>
+
+        <p><strong>⚖️ Fundamento Teórico:</strong></p>
+        <p>SCM tradicional asume que estados son <strong>unidades independientes</strong>. Pero en realidad hay
+        <strong>correlación espacial</strong>: estados fronterizos comparten labor markets, housing markets, y shocks económicos.
+        Ignoring spatial dependence → <strong>SUTVA violation</strong>.</p>
+
+        <p><strong>📊 Estrategia Empírica:</strong></p>
+        <ul>
+            <li><strong>Augmented SCM con Spatial Lag:</strong>
+                <ul>
+                    <li>Definir matriz W de contigüidad (contiguous states = 1, else = 0)</li>
+                    <li>Incluir <code>spatial_lag_LFPR = ∑ W_ij × LFPR_j</code> como predictor adicional</li>
+                    <li>Re-estimar SCM con predictors augmented</li>
+                </ul>
+            </li>
+            <li><strong>Test de Spillovers:</strong>
+                <ul>
+                    <li>Identificar border states: Arkansas, Louisiana, New Mexico, Oklahoma</li>
+                    <li>Estimar: <code>LFPR_s = β₁(Texas) + β₂(BorderState) + β₃(Post) + β₄(BorderState×Post) + FE</code></li>
+                    <li>Si β₄ ≠ 0 → spillovers (migración, cross-state employment)</li>
+                </ul>
+            </li>
+        </ul>
+
+        <p><strong>🗺️ Visualización con Mapas:</strong></p>
+        <ul>
+            <li>Usar shapefile <code>cb_2018_us_state_5m</code> (ya descargado)</li>
+            <li>Crear choropleth map: color states por treatment effect de placebo SCM</li>
+            <li>¿Border states muestran efectos más fuertes que distant states? → spatial correlation</li>
+            <li>Software: R (sf, ggplot2) o Python (geopandas, plotly)</li>
+        </ul>
+
+        <p><strong>📚 Literatura Relacionada:</strong></p>
+        <ul>
+            <li><strong>Gobillon & Magnac (2016):</strong> "Regional Policy Evaluation: Interactive Fixed Effects and Synthetic Controls"</li>
+            <li><strong>Bai & Li (2021):</strong> "Spatial Panel Models and Spatial Dependence"</li>
+            <li><strong>Delgado & Florax (2015):</strong> "Difference-in-Differences Techniques for Spatial Data"</li>
+        </ul>
+
+        <p><strong>🎯 Importancia:</strong> Account for spatial dependence mejora precisión y validez de inferencia.</p>
+        <p><strong>Dificultad:</strong> <span class="badge badge-danger">Alta</span> (requiere spatial econometrics expertise)</p>
+    </div>
+
+    <h3>🎯 Priorización de Actividades</h3>
+
+    <div class="alert alert-success">
+        <strong>🚀 Quick Wins (Comenzar Aquí):</strong><br><br>
+
+        1. <strong>Placebo Temporal (#6):</strong> 15 minutos de código Stata → validación crítica de parallel trends<br>
+        2. <strong>Mediation Analysis (#3):</strong> 1 hora de trabajo → cuantificar % mediado por house prices<br>
+        3. <strong>Entrepreneurship (#4):</strong> 2-3 horas → usar datos BDS ya descargados<br><br>
+
+        Estas 3 extensiones tienen <strong>alto impacto</strong>, <strong>baja/media dificultad</strong>, y fortalecen
+        significativamente las contribuciones del reporte.
+    </div>
+
+    <div class="alert alert-info">
+        <strong>📚 Para Profundización Académica (Tesis/Papers):</strong><br><br>
+
+        1. <strong>Post-2007 Analysis (#1):</strong> Potencial paper standalone sobre efectos de crisis financiera<br>
+        2. <strong>Oil Price Confounding (#9):</strong> Resolver debate sobre Texas como energy state vs credit reform<br>
+        3. <strong>Matching por Trends (#8):</strong> Contribución metodológica a literatura de SCM<br><br>
+
+        Requieren más tiempo pero pueden generar <strong>contenido academic </strong> más robusto e independientes.
+    </div>
+</div>

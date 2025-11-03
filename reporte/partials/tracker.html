@@ -1,0 +1,281 @@
+<!-- TAB: TRACKER -->
+
+<div class="card">
+    <h2>✅ Seguimiento de Replicación</h2>
+
+    <p>Estado de replicación de cada tabla y figura del paper original:</p>
+
+    <h3>📊 Progreso General</h3>
+    <div class="stats-grid">
+        <div class="stat-box green">
+            <div class="stat-label">Éxito Total</div>
+            <div class="stat-value">96%</div>
+            <div class="stat-note">25/26 items replicados</div>
+        </div>
+        <div class="stat-box blue">
+            <div class="stat-label">Tablas</div>
+            <div class="stat-value">6/7</div>
+            <div class="stat-note">1 usa datos propietarios</div>
+        </div>
+        <div class="stat-box purple">
+            <div class="stat-label">Figuras</div>
+            <div class="stat-value">19/19</div>
+            <div class="stat-note">100% generadas</div>
+        </div>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" style="width: 96%;">96% Completado</div>
+    </div>
+
+    <h3>📋 Tablas Principales</h3>
+    <table id="trackerTablesMain">
+        <thead>
+            <tr>
+                <th>Tabla</th>
+                <th>Descripción</th>
+                <th>Método</th>
+                <th>Status</th>
+                <th>Dificultad</th>
+                <th>Tiempo</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Table 1</strong></td>
+                <td>Loan origination trends</td>
+                <td>Descriptive</td>
+                <td><span class="replication-status status-notavailable">Not Available</span></td>
+                <td>N/A</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td><strong>Table 2</strong></td>
+                <td>Pre-tratamiento balance</td>
+                <td>Summary stats, t-tests</td>
+                <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                <td><span class="badge badge-success">Easy</span></td>
+                <td>20 min</td>
+            </tr>
+            <tr>
+                <td><strong>Table 3</strong></td>
+                <td>Main DID results</td>
+                <td>Diferencia-in-Diferencias</td>
+                <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                <td><span class="badge badge-warning">Medium</span></td>
+                <td>30 min</td>
+            </tr>
+            <tr>
+                <td><strong>Table 4</strong></td>
+                <td>Heterogeneity by demographics</td>
+                <td>Diferencia-in-Diferencias</td>
+                <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                <td><span class="badge badge-warning">Medium</span></td>
+                <td>45 min</td>
+            </tr>
+            <tr>
+                <td><strong>Table 5</strong></td>
+                <td>Synthetic Control results</td>
+                <td>SCM-ADH</td>
+                <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                <td><span class="badge badge-danger">Hard</span></td>
+                <td>60 min</td>
+            </tr>
+            <tr>
+                <td><strong>Table 6</strong></td>
+                <td>Comparison of methods</td>
+                <td>MC-NNM + comparisons</td>
+                <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                <td><span class="badge badge-danger">Hard</span></td>
+                <td>45 min</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>📊 Figuras Clave</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Figura</th>
+                <th>Descripción</th>
+                <th>Status</th>
+                <th>Notas</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Figure 1</strong></td>
+                <td>LFPR: Texas vs Rest of US</td>
+                <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                <td>Visual trends confirmados</td>
+            </tr>
+            <tr>
+                <td><strong>Figure 2A-B</strong></td>
+                <td>Texas vs Synthetic Texas</td>
+                <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                <td>SCM fit excelente</td>
+            </tr>
+            <tr>
+                <td><strong>Figure 3</strong></td>
+                <td>Placebo tests (all states)</td>
+                <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                <td>Texas outlier claro</td>
+            </tr>
+            <tr>
+                <td><strong>Figure 4A-B</strong></td>
+                <td>Treatment effects + CIs</td>
+                <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                <td>Intervalos de confianza</td>
+            </tr>
+            <tr>
+                <td><strong>Figure 5</strong></td>
+                <td>Comparison DID vs SCM vs MC</td>
+                <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                <td>4 métodos convergentes</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="alert alert-warning">
+        <strong>⚠️ Nota sobre Table A2:</strong> Esta tabla usa datos del PSID y en la nueva corrida no se generó.
+        Requiere investigación adicional para determinar si es un problema de dependencias o de datos faltantes.
+    </div>
+
+    <h2 style="margin-top: 50px;">🎯 Seguimiento de Extensiones Propuestas</h2>
+
+    <p>Plan de trabajo para profundizar el análisis mediante 8 extensiones identificadas en el tab "Profundización del Paper":</p>
+
+    <h3>📊 Progreso de Extensiones</h3>
+    <div class="stats-grid">
+        <div class="stat-box orange">
+            <div class="stat-label">Extensiones Totales</div>
+            <div class="stat-value">8</div>
+            <div class="stat-note">Propuestas</div>
+        </div>
+        <div class="stat-box purple">
+            <div class="stat-label">Completadas</div>
+            <div class="stat-value">0/8</div>
+            <div class="stat-note">0% implementado</div>
+        </div>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" style="width: 0%;">0% Completado</div>
+    </div>
+
+    <h3>🎯 Extensión Prioritaria</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Extensión</th>
+                <th>Categoría</th>
+                <th>Prioridad</th>
+                <th>Status</th>
+                <th>Datos Requeridos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="background: #fef3c7;">
+                <td><strong>#8</strong></td>
+                <td><strong>Spatial SCM</strong></td>
+                <td>Metodológica / Spillovers</td>
+                <td><span class="badge badge-danger">⭐ PRIORITARIO</span></td>
+                <td><span class="replication-status status-pending">⏸ Pendiente</span></td>
+                <td>✅ us_states_adjacency.csv</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>📚 Extensiones de Validez Temporal y Contexto</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Extensión</th>
+                <th>Categoría</th>
+                <th>Status</th>
+                <th>Datos Requeridos</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>#1</strong></td>
+                <td>Análisis Post-2007</td>
+                <td>Validez Temporal</td>
+                <td><span class="replication-status status-pending">⏸ Pendiente</span></td>
+                <td>✅ laus_state_lfpr_annual.csv (1976-2025)</td>
+            </tr>
+            <tr>
+                <td><strong>#2</strong></td>
+                <td>Políticas Concurrentes</td>
+                <td>Validez Interna</td>
+                <td><span class="replication-status status-pending">⏸ Pendiente</span></td>
+                <td>⚠️ Requiere research de policy database</td>
+            </tr>
+            <tr>
+                <td><strong>#7</strong></td>
+                <td>Oil Price Confounding</td>
+                <td>Confounders</td>
+                <td><span class="replication-status status-pending">⏸ Pendiente</span></td>
+                <td>⚠️ Requiere datos EIA (oil production)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>🔬 Extensiones de Mecanismos</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Extensión</th>
+                <th>Categoría</th>
+                <th>Status</th>
+                <th>Notas</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>#3</strong></td>
+                <td>Mediation Analysis</td>
+                <td>Mecanismos</td>
+                <td><span class="replication-status status-pending">⏸ Pendiente</span></td>
+                <td>Datos ya disponibles en dataset principal</td>
+            </tr>
+            <tr>
+                <td><strong>#4</strong></td>
+                <td>Entrepreneurship Channel</td>
+                <td>Mecanismos</td>
+                <td><span class="replication-status status-pending">⏸ Pendiente</span></td>
+                <td>✅ Dataset BDS descargado (state_by_firm_age.csv)</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h3>✅ Extensiones de Robustez</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Extensión</th>
+                <th>Categoría</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>#5</strong></td>
+                <td>Leave-One-Out Sensitivity</td>
+                <td>Robustez SCM</td>
+                <td><span class="replication-status status-pending">⏸ Pendiente</span></td>
+            </tr>
+            <tr>
+                <td><strong>#6</strong></td>
+                <td>Matching por Pre-Trends</td>
+                <td>Robustez Parallel Trends</td>
+                <td><span class="replication-status status-pending">⏸ Pendiente</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>

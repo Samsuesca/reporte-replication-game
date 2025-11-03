@@ -1,0 +1,750 @@
+<div class="card">
+    <h2>🗺️ Visualización Geográfica del Efecto</h2>
+
+    <div class="lead-paragraph">
+        Los mapas proporcionan evidencia visual convincente del efecto causal de las reformas de HEL/HELOC
+        sobre la participación laboral en Texas. Esta sección presenta visualizaciones geográficas que
+        complementan las estimaciones econométricas, permitiendo ver la distribución espacial y temporal
+        del efecto.
+    </div>
+
+    <!-- Navegación de submapas -->
+    <div class="map-nav">
+        <button class="map-nav-button active" data-map-section="principales">🎯 Mapas Principales</button>
+        <button class="map-nav-button" data-map-section="evolucion">📈 Evolución Temporal</button>
+        <button class="map-nav-button" data-map-section="mecanismo">⚙️ Mecanismo</button>
+        <button class="map-nav-button" data-map-section="controles">🎛️ Variables de Control</button>
+        <button class="map-nav-button" data-map-section="lisa">🔬 Análisis LISA</button>
+    </div>
+
+    <!-- SECCIÓN: MAPAS PRINCIPALES -->
+    <div id="map-principales" class="map-section active">
+        <h3>🎯 Mapas Principales: Efecto del Tratamiento</h3>
+
+        <div class="insight-box">
+            <strong>💡 Insight Principal:</strong> Texas experimenta una reducción relativa de ~1.5 puntos
+            porcentuales en LFPR después de legalizar HEL (1997) y HELOC (2003), mientras otros estados
+            mantienen o aumentan su participación laboral.
+        </div>
+
+        <!-- Panel: LFPR 3 Periodos -->
+        <div class="map-container">
+            <h4>Labor Force Participation Rate: Evolución por Periodo</h4>
+            <img src="images/maps/panel_lfpr_3periodos.png"
+                 alt="Panel LFPR 3 periodos"
+                 class="map-image"
+                 loading="lazy">
+            <div class="map-caption">
+                <strong>Figura 1:</strong> Evolución de LFPR en tres períodos.
+                <span class="highlight-texas">Texas (resaltado en rojo)</span> muestra una reducción
+                progresiva en LFPR después de las reformas de 1997 (HEL) y 2003 (HELOC), mientras otros
+                estados mantienen niveles más estables.
+                <br><strong>Fuente:</strong> BLS-LAUS. Elaboración propia.
+            </div>
+        </div>
+
+        <!-- Panel: Cambios LFPR y HPI -->
+        <div class="map-container">
+            <h4>Cambios en LFPR y House Price Index (Pre vs Post)</h4>
+            <img src="images/maps/panel_cambios_lfpr_hpi.png"
+                 alt="Panel cambios LFPR y HPI"
+                 class="map-image"
+                 loading="lazy">
+            <div class="map-caption">
+                <strong>Figura 2:</strong> Cambios entre período pre-tratamiento (1992-1997) y
+                post-tratamiento (1998-2007).
+                <ul>
+                    <li><strong>Panel izquierdo (LFPR):</strong> 🔴 Rojo = reducción, 🟢 Verde = aumento.
+                    Texas muestra reducción mientras la mayoría de estados aumentan.</li>
+                    <li><strong>Panel derecho (HPI):</strong> Los precios de vivienda aumentan en todo el
+                    país, generando home equity extraíble en Texas gracias a HEL/HELOC.</li>
+                </ul>
+                <strong>Fuente:</strong> BLS-LAUS, FHFA. Elaboración propia.
+            </div>
+        </div>
+
+        <!-- Mapa Individual: Cambio en LFPR -->
+        <div class="map-container">
+            <h4>Cambio en LFPR: Mapa de Divergencia</h4>
+            <img src="images/maps/lfpr_change_pre_post.png"
+                 alt="Cambio en LFPR"
+                 class="map-image"
+                 loading="lazy">
+            <div class="map-caption">
+                <strong>Figura 3:</strong> Mapa de divergencia mostrando el cambio en LFPR.
+                Texas es uno de los pocos estados con reducción sustancial (rojo intenso),
+                confirmando visualmente el efecto del tratamiento.
+                <br><strong>Fuente:</strong> BLS-LAUS. Elaboración propia.
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN: EVOLUCIÓN TEMPORAL -->
+    <div id="map-evolucion" class="map-section">
+        <h3>📈 Evolución Temporal: Mapas Animados</h3>
+
+        <div class="insight-box">
+            <strong>💡 Dinámica Temporal:</strong> Los GIFs animados permiten observar la evolución
+            año a año (1992-2007), revelando que el efecto en Texas aparece gradualmente después de 1997
+            y se profundiza después de 2003.
+        </div>
+
+        <!-- GIF: Evolución LFPR -->
+        <div class="map-container">
+            <h4>Evolución LFPR (1992-2007)</h4>
+            <div class="gif-container">
+                <img src="images/maps/lfpr_evolution.gif"
+                     alt="Evolución LFPR animada"
+                     class="map-gif">
+            </div>
+            <div class="map-caption">
+                <strong>Figura 4:</strong> Animación mostrando la evolución anual de LFPR.
+                Observe cómo Texas (borde rojo) comienza a diverger del resto después de 1997.
+                <br><strong>Fuente:</strong> BLS-LAUS. Elaboración propia.
+            </div>
+        </div>
+
+        <!-- Mapas estáticos por periodo -->
+        <div class="map-grid-3">
+            <div class="map-grid-item">
+                <img src="images/maps/lfpr_pre_treatment.png"
+                     alt="LFPR Pre-tratamiento"
+                     loading="lazy">
+                <p class="map-grid-caption"><strong>Pre-HEL (1992-1997)</strong><br>Baseline</p>
+            </div>
+            <div class="map-grid-item">
+                <img src="images/maps/lfpr_post_hel.png"
+                     alt="LFPR Post-HEL"
+                     loading="lazy">
+                <p class="map-grid-caption"><strong>Post-HEL (1998-2003)</strong><br>Primer efecto</p>
+            </div>
+            <div class="map-grid-item">
+                <img src="images/maps/lfpr_post_heloc.png"
+                     alt="LFPR Post-HELOC"
+                     loading="lazy">
+                <p class="map-grid-caption"><strong>Post-HELOC (2004-2007)</strong><br>Efecto profundizado</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN: MECANISMO -->
+    <div id="map-mecanismo" class="map-section">
+        <h3>⚙️ Mecanismo: House Price Index</h3>
+
+        <div class="insight-box">
+            <strong>💡 Canal del Mecanismo:</strong> Los precios de vivienda aumentan en todo el país
+            durante el periodo 1992-2007 (boom inmobiliario pre-crisis). La diferencia clave es que
+            solo en Texas los propietarios pueden extraer ese equity gracias a las reformas de HEL/HELOC.
+        </div>
+
+        <!-- Panel: LFPR vs HPI baseline -->
+        <div class="map-container">
+            <h4>LFPR vs House Prices: Pre-Tratamiento</h4>
+            <img src="images/maps/panel_lfpr_hpi_pre.png"
+                 alt="Panel LFPR vs HPI"
+                 class="map-image"
+                 loading="lazy">
+            <div class="map-caption">
+                <strong>Figura 5:</strong> Comparación de LFPR y House Price Index en el período
+                pre-tratamiento (1992-1997). Texas no era un outlier en ninguna de las dos variables,
+                fortaleciendo la validez del experimento natural.
+                <br><strong>Fuente:</strong> BLS-LAUS, FHFA. Elaboración propia.
+            </div>
+        </div>
+
+        <!-- GIF: Evolución HPI -->
+        <div class="map-container">
+            <h4>Evolución House Price Index (1992-2007)</h4>
+            <div class="gif-container">
+                <img src="images/maps/hpi_evolution.gif"
+                     alt="Evolución HPI animada"
+                     class="map-gif">
+            </div>
+            <div class="map-caption">
+                <strong>Figura 6:</strong> Animación del House Price Index. El boom inmobiliario afecta
+                a todo el país, pero solo Texas puede aprovechar el equity generado mediante HEL/HELOC.
+                <br><strong>Fuente:</strong> FHFA. Elaboración propia.
+            </div>
+        </div>
+
+        <!-- Mapas HPI estáticos -->
+        <div class="map-grid-2">
+            <div class="map-grid-item">
+                <img src="images/maps/hpi_pre_treatment.png"
+                     alt="HPI Pre-tratamiento"
+                     loading="lazy">
+                <p class="map-grid-caption"><strong>HPI Pre-Tratamiento</strong><br>Promedio 1992-1997</p>
+            </div>
+            <div class="map-grid-item">
+                <img src="images/maps/hpi_post_heloc.png"
+                     alt="HPI Post-HELOC"
+                     loading="lazy">
+                <p class="map-grid-caption"><strong>HPI Post-HELOC</strong><br>Promedio 2004-2007</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN: CONTROLES -->
+    <div id="map-controles" class="map-section">
+        <h3>🎛️ Variables de Control y Contexto</h3>
+
+        <div class="insight-box">
+            <strong>💡 Validación de Supuestos:</strong> Los mapas de variables de control confirman
+            que Texas no era fundamentalmente diferente de otros estados en el período pre-tratamiento,
+            apoyando el supuesto de parallel trends.
+        </div>
+
+        <!-- Panel: Variables de Control -->
+        <div class="map-container">
+            <h4>Homeownership Rate y State Tax Rate</h4>
+            <img src="images/maps/panel_controles.png"
+                 alt="Panel controles"
+                 class="map-image"
+                 loading="lazy">
+            <div class="map-caption">
+                <strong>Figura 7:</strong> Variables de control en período pre-tratamiento.
+                <ul>
+                    <li><strong>Homeownership Rate:</strong> Determina la exposición al tratamiento
+                    (solo propietarios pueden usar HEL/HELOC).</li>
+                    <li><strong>State Tax Rate:</strong> Variable de control importante que podría
+                    afectar decisiones laborales.</li>
+                </ul>
+                <strong>Fuente:</strong> Census Bureau, NBER. Elaboración propia.
+            </div>
+        </div>
+
+        <!-- GIF: Homeownership -->
+        <div class="map-container">
+            <h4>Evolución Homeownership Rate (1992-2007)</h4>
+            <div class="gif-container">
+                <img src="images/maps/homeownership_evolution.gif"
+                     alt="Evolución homeownership animada"
+                     class="map-gif">
+            </div>
+            <div class="map-caption">
+                <strong>Figura 8:</strong> Evolución de la tasa de propietarios de vivienda.
+                Esta variable es clave porque determina qué hogares pueden beneficiarse de HEL/HELOC.
+                <br><strong>Fuente:</strong> Census Bureau. Elaboración propia.
+            </div>
+        </div>
+
+        <!-- Mapas adicionales de contexto -->
+        <div class="map-grid-2">
+            <div class="map-grid-item">
+                <img src="images/maps/homeownership_pre.png"
+                     alt="Homeownership pre"
+                     loading="lazy">
+                <p class="map-grid-caption"><strong>Homeownership Rate</strong><br>Pre-tratamiento</p>
+            </div>
+            <div class="map-grid-item">
+                <img src="images/maps/population_1995.png"
+                     alt="Población"
+                     loading="lazy">
+                <p class="map-grid-caption"><strong>Población Estatal</strong><br>1995 (millones)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN: ANÁLISIS LISA -->
+    <div id="map-lisa" class="map-section">
+        <h3>🔬 Análisis de Autocorrelación Espacial (LISA)</h3>
+
+        <div class="insight-box">
+            <strong>💡 Hallazgo Clave:</strong> El análisis LISA (Local Indicators of Spatial Association)
+            revela que <strong>los cambios en LFPR NO están espacialmente correlacionados</strong>
+            (Moran's I = 0.052, p = 0.23). Esto confirma que el efecto en Texas es único y no refleja
+            spillovers espaciales o shocks regionales.
+        </div>
+
+        <!-- Explicación LISA -->
+        <div class="method-box">
+            <h4>📚 ¿Qué es LISA?</h4>
+            <p>
+                <strong>Local Indicators of Spatial Association (LISA)</strong> detecta clusters espaciales
+                y outliers geográficos. El análisis identifica:
+            </p>
+            <ul style="margin-left: 20px;">
+                <li><strong style="color: #d7191c;">🔴 Hot Spots (HH):</strong> Estados con valores altos
+                    rodeados de estados con valores altos</li>
+                <li><strong style="color: #2c7bb6;">🔵 Cold Spots (LL):</strong> Estados con valores bajos
+                    rodeados de estados con valores bajos</li>
+                <li><strong style="color: #fdae61;">🟠 Outliers HL:</strong> Valores altos en área de valores bajos</li>
+                <li><strong style="color: #abd9e9;">🔷 Outliers LH:</strong> Valores bajos en área de valores altos</li>
+                <li><strong style="color: #f0f0f0;">⚪ No significativo:</strong> Sin autocorrelación local</li>
+            </ul>
+            <p style="margin-top: 10px;">
+                <strong>Moran's I Global</strong> mide autocorrelación espacial general (valores de -1 a +1).
+                Un valor positivo y significativo indica clustering espacial.
+            </p>
+        </div>
+
+        <!-- Panel: LISA LFPR 3 Periodos -->
+        <div class="map-container">
+            <h4>LISA: Labor Force Participation Rate - Evolución</h4>
+            <div class="map-grid-3">
+                <div class="map-grid-item">
+                    <img src="images/maps/lisa_lfpr_pre.png"
+                         alt="LISA LFPR Pre"
+                         loading="lazy">
+                    <p class="map-grid-caption">
+                        <strong>Pre-HEL (1992-1997)</strong><br>
+                        Moran's I = 0.304 (p < 0.001)
+                    </p>
+                </div>
+                <div class="map-grid-item">
+                    <img src="images/maps/lisa_lfpr_post_hel.png"
+                         alt="LISA LFPR Post-HEL"
+                         loading="lazy">
+                    <p class="map-grid-caption">
+                        <strong>Post-HEL (1998-2003)</strong><br>
+                        Moran's I = 0.389 (p < 0.001)
+                    </p>
+                </div>
+                <div class="map-grid-item">
+                    <img src="images/maps/lisa_lfpr_post_heloc.png"
+                         alt="LISA LFPR Post-HELOC"
+                         loading="lazy">
+                    <p class="map-grid-caption">
+                        <strong>Post-HELOC (2004-2007)</strong><br>
+                        Moran's I = 0.402 (p < 0.001)
+                    </p>
+                </div>
+            </div>
+            <div class="map-caption">
+                <strong>Figura 9:</strong> Mapas LISA de LFPR en tres períodos.
+                La autocorrelación espacial es <strong>positiva y significativa</strong>, mostrando clusters
+                geográficos persistentes:
+                <ul>
+                    <li>🔴 <strong>Hot spots:</strong> Noreste y Upper Midwest (alta LFPR)</li>
+                    <li>🔵 <strong>Cold spots:</strong> Sur profundo y Appalachia (baja LFPR)</li>
+                    <li>Texas NO forma parte de clusters significativos en ningún período</li>
+                </ul>
+                <strong>Interpretación:</strong> Hay patrones espaciales regionales en LFPR (cultural,
+                económicos), pero Texas no es atípico dentro de su contexto regional.
+                <br><strong>Fuente:</strong> BLS-LAUS. Matriz de vecindad Queen. α = 0.05.
+            </div>
+        </div>
+
+        <!-- LISA: House Prices -->
+        <div class="map-container">
+            <h4>LISA: House Price Index - Pre vs Post</h4>
+            <div class="map-grid-2">
+                <div class="map-grid-item">
+                    <img src="images/maps/lisa_hpi_pre.png"
+                         alt="LISA HPI Pre"
+                         loading="lazy">
+                    <p class="map-grid-caption">
+                        <strong>Pre-HEL (1992-1997)</strong><br>
+                        Moran's I = 0.630 (p < 0.001)
+                    </p>
+                </div>
+                <div class="map-grid-item">
+                    <img src="images/maps/lisa_hpi_post.png"
+                         alt="LISA HPI Post"
+                         loading="lazy">
+                    <p class="map-grid-caption">
+                        <strong>Post-HELOC (2004-2007)</strong><br>
+                        Moran's I = 0.619 (p < 0.001)
+                    </p>
+                </div>
+            </div>
+            <div class="map-caption">
+                <strong>Figura 10:</strong> Mapas LISA de House Price Index.
+                La autocorrelación espacial es <strong>muy fuerte</strong> (Moran's I ≈ 0.6):
+                <ul>
+                    <li>🔴 <strong>Hot spots:</strong> Costas (California, Northeast) - precios altos</li>
+                    <li>🔵 <strong>Cold spots:</strong> Centro del país - precios bajos</li>
+                    <li>Texas está en zona de transición (no forma cluster significativo)</li>
+                </ul>
+                <strong>Implicación:</strong> Los precios de vivienda tienen fuerte patrón espacial geográfico,
+                pero Texas experimenta evolución similar a sus vecinos. El mecanismo HPI → LFPR solo opera
+                en Texas por la reforma legal (HEL/HELOC).
+                <br><strong>Fuente:</strong> FHFA. Elaboración propia.
+            </div>
+        </div>
+
+        <!-- LISA: Cambios en LFPR (EL MÁS IMPORTANTE) -->
+        <div class="map-container">
+            <h4>LISA: Cambio en LFPR (Pre → Post) - Hallazgo Clave</h4>
+            <img src="images/maps/lisa_lfpr_change.png"
+                 alt="LISA cambios LFPR"
+                 class="map-image"
+                 loading="lazy">
+            <div class="map-caption">
+                <strong>Figura 11:</strong> Mapa LISA de cambios en LFPR (1992-1997 → 1998-2007).
+                <div class="insight-box" style="margin-top: 10px; background-color: #fff3cd;">
+                    <strong>🎯 Resultado Fundamental:</strong>
+                    <ul>
+                        <li><strong>Moran's I = 0.052 (p = 0.227)</strong> → NO significativo</li>
+                        <li>Solo 2 de 48 estados muestran autocorrelación local significativa</li>
+                        <li><strong>Conclusión:</strong> Los cambios en LFPR NO están espacialmente correlacionados</li>
+                    </ul>
+                </div>
+                <p style="margin-top: 10px;">
+                    <strong>Implicación para Identificación Causal:</strong>
+                </p>
+                <ul>
+                    <li>✅ <strong>No hay spillovers espaciales:</strong> El efecto en Texas no "contagia" a vecinos</li>
+                    <li>✅ <strong>No hay shocks regionales:</strong> Estados fronterizos no muestran cambios similares</li>
+                    <li>✅ <strong>Tratamiento único:</strong> Confirma que la reforma HEL/HELOC es específica a Texas</li>
+                    <li>✅ <strong>Validación del DiD:</strong> Fortalece la interpretación causal del efecto estimado</li>
+                </ul>
+                <p style="margin-top: 10px;">
+                    <strong>Contraste con niveles:</strong> Mientras que los <em>niveles</em> de LFPR muestran
+                    autocorrelación espacial (patrones regionales persistentes), los <em>cambios</em> no están
+                    correlacionados. Esto es exactamente lo que esperaríamos si Texas experimentó un shock
+                    idiosincrático (la reforma legal) y no un shock regional o spillover.
+                </p>
+                <br><strong>Fuente:</strong> BLS-LAUS. Análisis LISA con matriz Queen. α = 0.05.
+            </div>
+        </div>
+
+        <!-- Tabla Resumen Moran's I -->
+        <div class="map-container">
+            <h4>📊 Resumen: Autocorrelación Espacial (Moran's I)</h4>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                <thead>
+                    <tr style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                        <th style="padding: 12px; text-align: left; border: 1px solid #dee2e6;">Variable</th>
+                        <th style="padding: 12px; text-align: center; border: 1px solid #dee2e6;">Moran's I</th>
+                        <th style="padding: 12px; text-align: center; border: 1px solid #dee2e6;">P-value</th>
+                        <th style="padding: 12px; text-align: center; border: 1px solid #dee2e6;">Interpretación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">LFPR Pre-HEL (1992-1997)</td>
+                        <td style="padding: 10px; text-align: center; border: 1px solid #dee2e6;"><strong>0.304</strong></td>
+                        <td style="padding: 10px; text-align: center; border: 1px solid #dee2e6;">&lt; 0.001</td>
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">Clustering moderado</td>
+                    </tr>
+                    <tr style="background-color: #f8f9fa;">
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">LFPR Post-HEL (1998-2003)</td>
+                        <td style="padding: 10px; text-align: center; border: 1px solid #dee2e6;"><strong>0.389</strong></td>
+                        <td style="padding: 10px; text-align: center; border: 1px solid #dee2e6;">&lt; 0.001</td>
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">Clustering moderado</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">LFPR Post-HELOC (2004-2007)</td>
+                        <td style="padding: 10px; text-align: center; border: 1px solid #dee2e6;"><strong>0.402</strong></td>
+                        <td style="padding: 10px; text-align: center; border: 1px solid #dee2e6;">&lt; 0.001</td>
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">Clustering moderado</td>
+                    </tr>
+                    <tr style="background-color: #f8f9fa;">
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">House Prices Pre (1992-1997)</td>
+                        <td style="padding: 10px; text-align: center; border: 1px solid #dee2e6;"><strong>0.630</strong></td>
+                        <td style="padding: 10px; text-align: center; border: 1px solid #dee2e6;">&lt; 0.001</td>
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">Clustering fuerte</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">House Prices Post (2004-2007)</td>
+                        <td style="padding: 10px; text-align: center; border: 1px solid #dee2e6;"><strong>0.619</strong></td>
+                        <td style="padding: 10px; text-align: center; border: 1px solid #dee2e6;">&lt; 0.001</td>
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">Clustering fuerte</td>
+                    </tr>
+                    <tr style="background-color: #fff3cd;">
+                        <td style="padding: 10px; border: 1px solid #dee2e6;"><strong>Cambio LFPR (Pre→Post)</strong></td>
+                        <td style="padding: 10px; text-align: center; border: 1px solid #dee2e6;"><strong>0.052</strong></td>
+                        <td style="padding: 10px; text-align: center; border: 1px solid #dee2e6;"><strong>0.227</strong></td>
+                        <td style="padding: 10px; border: 1px solid #dee2e6;"><strong>NO significativo</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="map-caption">
+                <strong>Tabla 1:</strong> Test de Moran's I para autocorrelación espacial global.
+                La última fila (resaltada) muestra el resultado clave: los cambios en LFPR no están
+                espacialmente correlacionados, validando la estrategia de identificación.
+                <br><strong>Nota:</strong> Matriz de vecindad Queen (contiguity), significancia al 5%.
+            </div>
+        </div>
+
+        <!-- Implicaciones para el Paper -->
+        <div class="card-highlight" style="background-color: #e8f5e9; border-left: 4px solid #4caf50;">
+            <h4>🎯 Implicaciones para la Identificación Causal</h4>
+            <p>
+                El análisis LISA proporciona evidencia robusta que fortalece la estrategia de identificación
+                de Kumar & Liang (2024):
+            </p>
+
+            <h5>1. Ausencia de Spillovers Espaciales</h5>
+            <ul>
+                <li>Los cambios en LFPR no muestran autocorrelación espacial (Moran's I = 0.052, NS)</li>
+                <li>Estados fronterizos de Texas (Oklahoma, Louisiana, New Mexico, Arkansas) no experimentan
+                    cambios similares</li>
+                <li><strong>Conclusión:</strong> El efecto no se "propaga" a estados vecinos</li>
+            </ul>
+
+            <h5>2. Descarte de Shocks Regionales</h5>
+            <ul>
+                <li>Si hubiera shocks regionales contemporáneos (ej. industria petrolera, NAFTA), esperaríamos
+                    ver clustering espacial en los cambios</li>
+                <li>La ausencia de clusters sugiere que el shock es específico a Texas</li>
+                <li><strong>Conclusión:</strong> La reforma legal HEL/HELOC es el tratamiento identificado</li>
+            </ul>
+
+            <h5>3. Validación del Supuesto SUTVA</h5>
+            <ul>
+                <li><strong>SUTVA</strong> (Stable Unit Treatment Value Assumption) requiere que el tratamiento
+                    en Texas no afecte a estados control</li>
+                <li>La ausencia de autocorrelación espacial en cambios valida SUTVA</li>
+                <li><strong>Conclusión:</strong> Las estimaciones DiD son válidas</li>
+            </ul>
+
+            <h5>4. Robustez de los Resultados</h5>
+            <p>
+                El análisis espacial complementa las estimaciones econométricas:
+            </p>
+            <ul>
+                <li>✅ DiD estándar: Efecto de -1.5 pp en LFPR (significativo)</li>
+                <li>✅ Synthetic Control: Divergencia clara post-1997</li>
+                <li>✅ LISA: No hay spillovers ni shocks regionales</li>
+            </ul>
+            <p>
+                <strong>Conclusión Final:</strong> La convergencia de múltiples métodos (DiD, SC, análisis
+                espacial) proporciona evidencia robusta del efecto causal de HEL/HELOC sobre LFPR en Texas.
+            </p>
+        </div>
+    </div>
+
+    <!-- Interpretación y Conclusiones -->
+    <div class="card-highlight">
+        <h3>🔍 Interpretación de los Mapas</h3>
+
+        <h4>Parallel Trends (Validación Visual)</h4>
+        <p>
+            Los mapas del período pre-tratamiento (1992-1997) muestran que Texas no era un outlier
+            en LFPR, house prices, homeownership, o tax rates. Esta similitud pre-tratamiento es
+            crucial para la validez del diseño de diferencias en diferencias.
+        </p>
+
+        <h4>Efecto del Tratamiento</h4>
+        <p>
+            Después de 1997, Texas muestra una divergencia clara y persistente en LFPR. Los mapas
+            revelan que:
+        </p>
+        <ul>
+            <li>La reducción en LFPR es específica a Texas (no hay spillovers a estados fronterizos)</li>
+            <li>El efecto se profundiza después de 2003 (segunda reforma: HELOC)</li>
+            <li>La magnitud visual (~1.5 pp) coincide con estimaciones econométricas</li>
+        </ul>
+
+        <h4>Mecanismo: House Prices Channel</h4>
+        <p>
+            Los mapas de HPI confirman que los precios de vivienda aumentaron en todo el país, no solo
+            en Texas. La diferencia clave es que solo Texas permitió extraer ese equity mediante
+            HEL/HELOC. Esto sugiere:
+        </p>
+        <ul>
+            <li><strong>Wealth effect domina:</strong> Más liquidez → Menos necesidad de trabajar</li>
+            <li><strong>Canal verificado:</strong> HPI ↑ + HEL/HELOC legal → Equity extraíble ↑ → LFPR ↓</li>
+        </ul>
+
+        <h4>Robustez Espacial</h4>
+        <p>
+            La ausencia de patrones similares en estados fronterizos (Oklahoma, Louisiana, New Mexico,
+            Arkansas) fortalece la interpretación causal. Si hubiera shocks estatales o regionales
+            contemporáneos, esperaríamos ver efectos similares en estados vecinos.
+        </p>
+    </div>
+
+    <!-- Notas Metodológicas -->
+    <div class="methodology-note">
+        <h4>📊 Notas Metodológicas sobre los Mapas</h4>
+        <ul>
+            <li><strong>Resolución:</strong> Mapas de alta resolución (300 DPI) apropiados para publicación</li>
+            <li><strong>Escalas de color:</strong> Viridis, Plasma, Magma (accesibles para daltónicos)</li>
+            <li><strong>Texas resaltado:</strong> Borde rojo para identificación fácil del estado tratado</li>
+            <li><strong>Estados excluidos:</strong> Alaska y Hawaii (por escala geográfica)</li>
+            <li><strong>Periodo de análisis:</strong> 1992-2007 (termina antes de crisis financiera 2008)</li>
+            <li><strong>Software:</strong> R con paquetes sf, ggplot2, gganimate</li>
+            <li><strong>Shapefile:</strong> U.S. Census Bureau Cartographic Boundary Files (2018)</li>
+        </ul>
+    </div>
+</div>
+
+<style>
+/* Estilos específicos para la sección de mapas */
+.map-nav {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.map-nav-button {
+    padding: 10px 20px;
+    background: #f0f0f0;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.map-nav-button:hover {
+    background: #e0e0e0;
+    transform: translateY(-2px);
+}
+
+.map-nav-button.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: #667eea;
+}
+
+.map-section {
+    display: none;
+}
+
+.map-section.active {
+    display: block;
+    animation: fadeIn 0.5s ease;
+}
+
+.map-container {
+    margin: 30px 0;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.map-container h4 {
+    margin-top: 0;
+    color: #333;
+    font-size: 1.3em;
+    border-bottom: 3px solid #667eea;
+    padding-bottom: 10px;
+}
+
+.map-image {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin: 15px 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: transform 0.3s ease;
+}
+
+.map-image:hover {
+    transform: scale(1.02);
+    cursor: zoom-in;
+}
+
+.gif-container {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+    background: #f8f8f8;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.map-gif {
+    max-width: 800px;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.map-caption {
+    margin-top: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-left: 4px solid #667eea;
+    border-radius: 4px;
+    font-size: 0.95em;
+    line-height: 1.6;
+}
+
+.map-caption strong {
+    color: #667eea;
+}
+
+.map-caption ul {
+    margin: 10px 0;
+    padding-left: 20px;
+}
+
+.highlight-texas {
+    background: rgba(255, 0, 0, 0.1);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+    color: #c00;
+}
+
+.map-grid-2,
+.map-grid-3 {
+    display: grid;
+    gap: 20px;
+    margin: 25px 0;
+}
+
+.map-grid-2 {
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+}
+
+.map-grid-3 {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.map-grid-item {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.map-grid-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+}
+
+.map-grid-item img {
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+}
+
+.map-grid-caption {
+    margin: 10px 0 0 0;
+    text-align: center;
+    font-size: 0.9em;
+    color: #666;
+}
+
+.map-grid-caption strong {
+    color: #333;
+    display: block;
+    margin-bottom: 5px;
+}
+
+@media (max-width: 768px) {
+    .map-grid-2,
+    .map-grid-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .map-nav {
+        flex-direction: column;
+    }
+
+    .map-nav-button {
+        width: 100%;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>

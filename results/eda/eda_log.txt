@@ -1,0 +1,1553 @@
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  /Users/angelsamuelsuescarios/Documents/Maestria/ReplicationGames/trabajo/results/eda/eda_log.txt
+  log type:  text
+ opened on:  21 Oct 2025, 03:16:40
+
+. 
+. di ""
+
+
+. di "=============================================="
+==============================================
+
+. di "   EXPLORATORY DATA ANALYSIS"
+   EXPLORATORY DATA ANALYSIS
+
+. di "   Kumar & Liang (2024) Replication"
+   Kumar & Liang (2024) Replication
+
+. di "=============================================="
+==============================================
+
+. di ""
+
+
+. 
+. ***********************************************
+. * PARTE 1: OVERVIEW DE LOS DATOS
+. ***********************************************
+. 
+. di ""
+
+
+. di "=== PARTE 1: OVERVIEW DE LOS DATOS ==="
+=== PARTE 1: OVERVIEW DE LOS DATOS ===
+
+. di ""
+
+
+. 
+. use "../replicate/data/state_year_panel_dataset.dta", clear
+
+. 
+. * 1.1 Estructura básica del panel
+. di ">>> 1.1 Estructura del Panel"
+>>> 1.1 Estructura del Panel
+
+. di ""
+
+
+. di "   - Panel: State × Year"
+   - Panel: State × Year
+
+. codebook statefips
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+statefips                                                                                                                                                                              State FIPS code
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [1,56]                        Units: 1
+         Unique values: 50                        Missing .: 0/1,900
+
+                  Mean:   29.32
+             Std. dev.: 15.6277
+
+           Percentiles:     10%       25%       50%       75%       90%
+                              7        17      29.5        42      50.5
+
+. local n_states = r(unique)
+
+. codebook year
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+year                                                                                                                                                                                              Year
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+                  Type: Numeric (double)
+
+                 Range: [1980,2017]                   Units: 1
+         Unique values: 38                        Missing .: 0/1,900
+
+                  Mean:  1998.5
+             Std. dev.: 10.9687
+
+           Percentiles:     10%       25%       50%       75%       90%
+                           1983      1989    1998.5      2008      2014
+
+. local n_years = r(unique)
+
+. di "   - Estados únicos: " `n_states'
+   - Estados únicos: .
+
+. di "   - Años únicos: " `n_years'
+   - Años únicos: .
+
+. di "   - Observaciones totales: " _N
+   - Observaciones totales: 1900
+
+. di ""
+
+
+. 
+. * Ver balance del panel
+. bysort statefips: gen n_years = _N
+
+. qui tab n_years
+
+. qui sum n_years
+
+. if r(min) == r(max) {
+.     di "   ✓ Panel balanceado: todos los estados tienen " r(min) " observaciones"
+   ✓ Panel balanceado: todos los estados tienen 38 observaciones
+. }
+
+. else {
+.     di "   ⚠ Panel desbalanceado"
+. }
+
+. drop n_years
+
+. 
+. * 1.2 Variables clave
+. di ""
+
+
+. di ">>> 1.2 Variables Clave del Análisis"
+>>> 1.2 Variables Clave del Análisis
+
+. di ""
+
+
+. describe lfpr texas year post1997 post2003 lnrahem sttaxr lnhpifhfa beapop
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+lfpr            double  %10.0g              * LFPR
+texas           float   %10.0g     texas    * Texas
+year            double  %12.0g                Year
+post1997        float   %9.0g                 Post 1997
+post2003        float   %9.0g                 Post 2003
+lnrahem         float   %9.0g               * Log real wage (manuf)
+sttaxr          float   %9.0g               * State average income tax rate
+lnhpifhfa       float   %9.0g               * Log house price index
+beapop          double  %9.0g      persons  * State pop
+
+. 
+. * 1.3 Estadísticas descriptivas generales
+. di ""
+
+
+. di ">>> 1.3 Estadísticas Descriptivas - Todo el Panel"
+>>> 1.3 Estadísticas Descriptivas - Todo el Panel
+
+. di ""
+
+
+. tabstat lfpr lnrahem sttaxr lnhpifhfa beapop, ///
+>     stat(mean sd min max n) col(stat) format(%9.3f)
+
+    Variable |      Mean        SD       Min       Max         N
+-------------+--------------------------------------------------
+        lfpr |    66.236     4.121    51.367    75.400  1900.000
+     lnrahem |     2.978     0.123     2.682     3.456  1688.000
+      sttaxr |     0.019     0.011     0.000     0.044  1800.000
+   lnhpifhfa |     5.346     0.477     4.390     6.619  1900.000
+      beapop |  5.46e+06  6.01e+06  4.05e+05  3.91e+07  1800.000
+----------------------------------------------------------------
+
+. 
+. * Exportar tabla en CSV
+. preserve
+
+. collapse (mean) mean_lfpr=lfpr mean_wage=lnrahem mean_tax=sttaxr ///
+>          mean_hpi=lnhpifhfa mean_pop=beapop ///
+>          (sd) sd_lfpr=lfpr sd_wage=lnrahem sd_tax=sttaxr ///
+>          sd_hpi=lnhpifhfa sd_pop=beapop ///
+>          (min) min_lfpr=lfpr min_wage=lnrahem min_tax=sttaxr ///
+>          min_hpi=lnhpifhfa min_pop=beapop ///
+>          (max) max_lfpr=lfpr max_wage=lnrahem max_tax=sttaxr ///
+>          max_hpi=lnhpifhfa max_pop=beapop
+
+. 
+. gen variable = "All States"
+
+. export delimited using "results/eda/tables/descriptive_stats_overall.csv", replace
+file results/eda/tables/descriptive_stats_overall.csv saved
+
+. restore
+
+. 
+. ***********************************************
+. * PARTE 2: COMPARACIÓN TEXAS vs RESTO DE US
+. ***********************************************
+. 
+. di ""
+
+
+. di ""
+
+
+. di "=== PARTE 2: TEXAS vs RESTO DE US ==="
+=== PARTE 2: TEXAS vs RESTO DE US ===
+
+. di ""
+
+
+. 
+. * 2.1 Balance de covariables pre-tratamiento (1992-1997)
+. di ">>> 2.1 Balance Pre-Tratamiento (1992-1997)"
+>>> 2.1 Balance Pre-Tratamiento (1992-1997)
+
+. di ""
+
+
+. 
+. 
+. keep if year < 1998
+(1,000 observations deleted)
+
+. 
+. * Estadísticas por grupo (usando nombres correctos de variables)
+. tabstat lfpr lnrahem sttaxr lnhpifhfa age female married child ///
+>     white black hsgrad collegeplus, ///
+>     by(texas) stat(mean sd) col(stat) format(%9.3f)
+
+Summary for variables: lfpr lnrahem sttaxr lnhpifhfa age female married child white black hsgrad collegeplus
+Group variable: texas (Texas)
+
+     texas |      Mean        SD
+-----------+--------------------
+Rest of US |    66.459     4.012
+           |     2.988     0.132
+           |     0.019     0.011
+           |     4.964     0.291
+           |    42.545     1.447
+           |     0.522     0.010
+           |     0.605     0.036
+           |     0.335     0.044
+           |     0.819     0.134
+           |     0.087     0.089
+           |     0.135     0.147
+           |     0.175     0.040
+-----------+--------------------
+     Texas |    68.432     0.927
+           |     2.978     0.067
+           |     0.000     0.000
+           |     4.820     0.073
+           |    40.745     0.508
+           |     0.515     0.003
+           |     0.618     0.030
+           |     0.365     0.044
+           |     0.627     0.040
+           |     0.110     0.004
+           |     0.121     0.124
+           |     0.174     0.014
+-----------+--------------------
+     Total |    66.498     3.983
+           |     2.988     0.131
+           |     0.018     0.011
+           |     4.961     0.289
+           |    42.509     1.456
+           |     0.522     0.010
+           |     0.605     0.036
+           |     0.336     0.044
+           |     0.815     0.135
+           |     0.087     0.088
+           |     0.135     0.147
+           |     0.175     0.039
+--------------------------------
+
+. 
+. * Tests de diferencias
+. di ""
+
+
+. di ">>> Test de Diferencias (Pre-Tratamiento):"
+>>> Test de Diferencias (Pre-Tratamiento):
+
+. di ""
+
+
+. 
+. * Crear dataset temporal con resultados de t-tests
+. tempfile ttests
+
+. tempname memhold
+
+. postfile `memhold' str20 variable diff pvalue using `ttests'
+
+. 
+. foreach var in lfpr lnrahem sttaxr lnhpifhfa age female married ///
+>     child white black hsgrad collegeplus {
+  2.     qui ttest `var', by(texas)
+  3.     local diff = r(mu_2) - r(mu_1)  // Texas - US
+  4.     local pval = r(p)
+  5.     di "   `var': diff = " %6.3f `diff' "  (p-value = " %5.3f `pval' ")"
+  6.     post `memhold' ("`var'") (`diff') (`pval')
+  7. }
+   lfpr: diff =  1.973  (p-value = 0.037)
+   lnrahem: diff = -0.010  (p-value = 0.742)
+   sttaxr: diff = -0.019  (p-value = 0.000)
+   lnhpifhfa: diff = -0.143  (p-value = 0.037)
+   age: diff = -1.799  (p-value = 0.000)
+   female: diff = -0.007  (p-value = 0.007)
+   married: diff =  0.013  (p-value = 0.137)
+   child: diff =  0.030  (p-value = 0.004)
+   white: diff = -0.192  (p-value = 0.000)
+   black: diff =  0.023  (p-value = 0.277)
+   hsgrad: diff = -0.014  (p-value = 0.684)
+   collegeplus: diff = -0.001  (p-value = 0.917)
+
+. 
+. postclose `memhold'
+
+. 
+. * Guardar medias y SDs
+. preserve
+
+. collapse (mean) lfpr lnrahem sttaxr lnhpifhfa age female married ///
+>     child white black hsgrad collegeplus ///
+>     (sd) sd_lfpr=lfpr sd_wage=lnrahem sd_tax=sttaxr sd_hpi=lnhpifhfa, ///
+>     by(texas)
+
+. 
+. gen group = "Rest of US" if texas==0
+(1 missing value generated)
+
+. replace group = "Texas" if texas==1
+(1 real change made)
+
+. 
+. export delimited using "results/eda/tables/balance_pretreatment.csv", replace
+file results/eda/tables/balance_pretreatment.csv saved
+
+. restore
+
+. 
+. * Exportar p-values por separado
+. preserve
+
+. use `ttests', clear
+
+. export delimited using "results/eda/tables/balance_pvalues.csv", replace
+(file results/eda/tables/balance_pvalues.csv not found)
+file results/eda/tables/balance_pvalues.csv saved
+
+. restore
+
+. 
+. * 2.2 Evolución temporal de LFPR
+. di ""
+
+
+. di ">>> 2.2 Evolución Temporal de LFPR"
+>>> 2.2 Evolución Temporal de LFPR
+
+. di ""
+
+
+. 
+. * Calcular promedios por año
+. preserve
+
+. collapse (mean) lfpr [w=beapop], by(year texas)
+(analytic weights assumed)
+
+. 
+. * Reshape para tener Texas y US lado a lado
+. reshape wide lfpr, i(year) j(texas)
+(j = 0 1)
+
+Data                               Long   ->   Wide
+-----------------------------------------------------------------------------
+Number of observations               36   ->   18          
+Number of variables                   3   ->   3           
+j variable (2 values)             texas   ->   (dropped)
+xij variables:
+                                   lfpr   ->   lfpr0 lfpr1
+-----------------------------------------------------------------------------
+
+. rename lfpr0 lfpr_us
+
+. rename lfpr1 lfpr_tx
+
+. 
+. * Calcular diferencia
+. gen diff_lfpr = lfpr_tx - lfpr_us
+
+. gen pre_post = (year >= 1998)
+
+. 
+. * Exportar serie de tiempo
+. export delimited using "results/eda/tables/lfpr_timeseries.csv", replace
+file results/eda/tables/lfpr_timeseries.csv saved
+
+. 
+. list year lfpr_tx lfpr_us diff_lfpr, separator(0)
+
+     +-----------------------------------------+
+     | year     lfpr_tx     lfpr_us   diff_l~r |
+     |-----------------------------------------|
+  1. | 1980   66.041667   63.635014   2.406652 |
+  2. | 1981        66.9    63.68674    3.21326 |
+  3. | 1982   67.291667   63.778566   3.513101 |
+  4. | 1983   67.716667    63.79095   3.925717 |
+  5. | 1984      68.025   64.152317   3.872683 |
+  6. | 1985   68.308333   64.570898   3.737435 |
+  7. | 1986   68.516667   65.053482   3.463184 |
+  8. | 1987      68.875   65.382314   3.492686 |
+  9. | 1988   69.041667   65.719141   3.322526 |
+ 10. | 1989   69.108333   66.319633     2.7887 |
+ 11. | 1990   68.358333   66.402588   1.955746 |
+ 12. | 1991   68.458333   66.053771   2.404562 |
+ 13. | 1992   69.083333   66.265399   2.817934 |
+ 14. | 1993   69.133333   66.147186   2.986147 |
+ 15. | 1994       69.35   66.404503   2.945497 |
+ 16. | 1995   69.341667   66.456211   2.885456 |
+ 17. | 1996   69.091667   66.627123   2.464544 |
+ 18. | 1997   69.141667    66.97293   2.168736 |
+     +-----------------------------------------+
+
+. restore
+
+. 
+. ***********************************************
+. * PARTE 3: ANÁLISIS DE TENDENCIAS PRE-TRATAMIENTO
+. ***********************************************
+. 
+. di ""
+
+
+. di ""
+
+
+. di "=== PARTE 3: PARALLEL TRENDS ASSUMPTION ==="
+=== PARTE 3: PARALLEL TRENDS ASSUMPTION ===
+
+. di ""
+
+
+. 
+. * 3.1 Test formal de pre-trends
+. di ">>> 3.1 Test Formal de Parallel Trends (1992-1997)"
+>>> 3.1 Test Formal de Parallel Trends (1992-1997)
+
+. di ""
+
+
+. 
+. use "../replicate/data/state_year_panel_dataset.dta", clear
+
+. 
+. preserve
+
+. keep if year < 1998
+(1,000 observations deleted)
+
+. 
+. * Crear interacciones manualmente
+. forvalues y = 1992/1997 {
+  2.     gen texas_year_`y' = texas * (year==`y')
+  3. }
+
+. 
+. * Regresión con interacciones (omitir 1992 como base)
+. reg lfpr texas_year_1993-texas_year_1997 i.statefips i.year [w=beapop], robust cluster(statefips)
+(analytic weights assumed)
+(sum of wgt is 4,449,069,093)
+
+Linear regression                               Number of obs     =        900
+                                                F(16, 49)         =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.9297
+                                                Root MSE          =     .95946
+
+                                (Std. err. adjusted for 50 clusters in statefips)
+---------------------------------------------------------------------------------
+                |               Robust
+           lfpr | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------+----------------------------------------------------------------
+texas_year_1993 |  -.1196209   .2482808    -0.48   0.632    -.6185599    .3793181
+texas_year_1994 |  -.1559758   .3269761    -0.48   0.635    -.8130589    .5011072
+texas_year_1995 |  -.2115345   .3776865    -0.56   0.578     -.970524     .547455
+texas_year_1996 |  -.6275522   .3587328    -1.75   0.086    -1.348453    .0933485
+texas_year_1997 |  -.9180152   .3307922    -2.78   0.008    -1.582767   -.2532633
+                |
+      statefips |
+             2  |    11.0781   .0099336  1115.22   0.000     11.05814    11.09806
+             4  |   2.409784   .0194895   123.65   0.000     2.370618    2.448949
+             5  |   .5348168   .0006412   834.08   0.000     .5335282    .5361053
+             6  |   4.532893   .0088643   511.36   0.000     4.515079    4.550706
+             8  |   9.570092   .0083483  1146.36   0.000     9.553315    9.586868
+             9  |   7.323242   .0026666  2746.30   0.000     7.317884    7.328601
+            10  |   6.452309   .0063127  1022.11   0.000     6.439623    6.464995
+            12  |  -.5726778   .0138813   -41.26   0.000    -.6005734   -.5447823
+            13  |   5.073994   .0100721   503.77   0.000     5.053754    5.094235
+            15  |   5.634559   .0053221  1058.72   0.000     5.623864    5.645254
+            16  |   5.935383   .0070886   837.31   0.000     5.921138    5.949628
+            17  |   5.328691   .0022138  2406.99   0.000     5.324242    5.333139
+            18  |   5.281429   .0011215  4709.34   0.000     5.279175    5.283683
+            19  |   7.613735   .0053753  1416.43   0.000     7.602933    7.624537
+            20  |   7.509581   .0006957  1.1e+04   0.000     7.508183    7.510979
+            21  |    .663911   .0020445   324.73   0.000     .6598024    .6680196
+            22  |  -.5801103   .0051853  -111.88   0.000    -.5905305     -.56969
+            23  |   3.523011   .0012234  2879.75   0.000     3.520553     3.52547
+            24  |   8.044348    .004456  1805.29   0.000     8.035393    8.053303
+            25  |   5.942233   .0022799  2606.30   0.000     5.937652    5.946815
+            26  |   3.463181   .0017814  1944.08   0.000     3.459601    3.466761
+            27  |   10.71585   .0020752  5163.74   0.000     10.71168    10.72002
+            28  |  -.5761391   .0017244  -334.11   0.000    -.5796044   -.5726737
+            29  |   5.101452   .0003941  1.3e+04   0.000      5.10066    5.102244
+            30  |   5.513088   .0009843  5600.75   0.000      5.51111    5.515066
+            31  |   8.246758   .0023771  3469.23   0.000     8.241981    8.251535
+            32  |   9.115791   .0322046   283.06   0.000     9.051073    9.180509
+            33  |   9.721287   .0058496  1661.88   0.000     9.709532    9.733042
+            34  |   4.127277    .000773  5339.17   0.000     4.125724    4.128831
+            35  |   1.310497   .0081975   159.87   0.000     1.294023     1.32697
+            36  |   -.412767   .0026244  -157.28   0.000     -.418041   -.4074931
+            37  |   5.750054   .0065822   873.58   0.000     5.736826    5.763281
+            38  |   6.796676   .0077857   872.97   0.000      6.78103    6.812322
+            39  |   3.255874    .002942  1106.70   0.000     3.249962    3.261786
+            40  |   2.328597   .0033866   687.60   0.000     2.321791    2.335402
+            41  |   5.625133   .0064487   872.28   0.000     5.612174    5.638092
+            42  |   .2251196    .003604    62.46   0.000     .2178771     .232362
+            44  |   4.815285   .0021506  2239.04   0.000     4.810963    4.819607
+            45  |    3.57664   .0040354   886.31   0.000      3.56853    3.584749
+            46  |   7.549971   .0017056  4426.56   0.000     7.546544    7.553399
+            47  |   2.046063   .0030588   668.92   0.000     2.039917     2.05221
+            48  |   6.927749   .0917371    75.52   0.000     6.743396    7.112102
+            49  |   8.057862    .010422   773.16   0.000     8.036918    8.078806
+            50  |   8.427151   .0020729  4065.45   0.000     8.422986    8.431317
+            51  |   6.708926   .0059227  1132.75   0.000     6.697024    6.720828
+            53  |   5.203993   .0102087   509.76   0.000     5.183478    5.224508
+            54  |  -7.984178   .0091981  -868.02   0.000    -8.002662   -7.965694
+            55  |   8.613239     .00045  1.9e+04   0.000     8.612335    8.614143
+            56  |   8.857234    .007174  1234.63   0.000     8.842817     8.87165
+                |
+           year |
+          1981  |   .1007125   .0915998     1.10   0.277    -.0833643    .2847892
+          1982  |   .2106854    .152011     1.39   0.172    -.0947922     .516163
+          1983  |   .2507253   .1902636     1.32   0.194    -.1316237    .6330744
+          1984  |   .6053142   .2275378     2.66   0.011     .1480598    1.062569
+          1985  |   1.011656   .2094704     4.83   0.000     .5907099    1.432603
+          1986  |   1.472911   .2326476     6.33   0.000     1.005388    1.940434
+          1987  |   1.798805   .2615619     6.88   0.000     1.273177    2.324433
+          1988  |   2.116287   .2592628     8.16   0.000     1.595279    2.637295
+          1989  |   2.673977   .2533192    10.56   0.000     2.164912    3.183041
+          1990  |   2.693891   .2680282    10.05   0.000     2.155268    3.232514
+          1991  |     2.3721   .2867641     8.27   0.000     1.795826    2.948374
+          1992  |   2.607524   .2984887     8.74   0.000     2.007689     3.20736
+          1993  |   2.505278   .3483478     7.19   0.000     1.805247    3.205309
+          1994  |   2.758299   .4233977     6.51   0.000      1.90745    3.609149
+          1995  |   2.805525   .4598913     6.10   0.000     1.881339    3.729711
+          1996  |   2.971542   .4300636     6.91   0.000     2.107297    3.835787
+          1997  |   3.312005    .398926     8.30   0.000     2.510333    4.113677
+                |
+          _cons |   59.81993   .2206786   271.07   0.000     59.37646     60.2634
+---------------------------------------------------------------------------------
+
+. 
+. * Test de significancia conjunta de las interacciones
+. testparm texas_year_1993 texas_year_1994 texas_year_1995 texas_year_1996 texas_year_1997
+
+ ( 1)  texas_year_1993 = 0
+ ( 2)  texas_year_1994 = 0
+ ( 3)  texas_year_1995 = 0
+ ( 4)  texas_year_1996 = 0
+ ( 5)  texas_year_1997 = 0
+
+       F(  5,    49) =    6.69
+            Prob > F =    0.0001
+
+. 
+. scalar pval_pretrends = r(p)
+
+. di ""
+
+
+. di "   F-test para interacciones Texas×Año (1993-1997 vs 1992):"
+   F-test para interacciones Texas×Año (1993-1997 vs 1992):
+
+. di "   F-statistic: " %6.2f r(F)
+   F-statistic:   6.69
+
+. di "   P-value: " %6.4f pval_pretrends
+   P-value: 0.0001
+
+. di ""
+
+
+. 
+. if pval_pretrends > 0.10 {
+.     di "   ✓ NO rechazamos H0: No hay pre-trends diferentes"
+.     di "   → Parallel trends parece razonable para DID"
+. }
+
+. else {
+.     di "   ⚠ Rechazamos H0: Hay pre-trends diferentes"
+   ⚠ Rechazamos H0: Hay pre-trends diferentes
+.     di "   → DID puede estar sesgado, preferir SCM"
+   → DID puede estar sesgado, preferir SCM
+. }
+
+. 
+. drop texas_year_*
+
+. restore
+
+. 
+. * 3.2 Event Study para visualizar pre-trends
+. di ""
+
+
+. di ">>> 3.2 Event Study Coefficients"
+>>> 3.2 Event Study Coefficients
+
+. di ""
+
+
+. 
+. * Crear dummies año × Texas (omitir 1997 como base)
+. forvalues y = 1992/2007 {
+  2.     gen texas_`y' = (texas==1 & year==`y')
+  3. }
+
+. 
+. * Regresión event study
+. reg lfpr texas_1992-texas_1996 texas_1998-texas_2007 ///
+>     i.statefips i.year [w=beapop], robust cluster(statefips)
+(analytic weights assumed)
+(sum of wgt is 9,828,829,692)
+
+Linear regression                               Number of obs     =      1,800
+                                                F(34, 49)         =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.9028
+                                                Root MSE          =     1.0898
+
+                             (Std. err. adjusted for 50 clusters in statefips)
+------------------------------------------------------------------------------
+             |               Robust
+        lfpr | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+  texas_1992 |   .5448947   .1546833     3.52   0.001      .234047    .8557424
+  texas_1993 |    .715951   .2016389     3.55   0.001     .3107424     1.12116
+  texas_1994 |   .6778891   .2825008     2.40   0.020     .1101826    1.245596
+  texas_1995 |   .6204867    .328173     1.89   0.065    -.0390017    1.279975
+  texas_1996 |   .2023906   .2995579     0.68   0.502    -.3995936    .8043748
+  texas_1998 |  -.2580522   .2318081    -1.11   0.271    -.7238881    .2077836
+  texas_1999 |  -.5776889    .248227    -2.33   0.024     -1.07652    -.078858
+  texas_2000 |  -1.004319   .2125601    -4.72   0.000    -1.431474   -.5771631
+  texas_2001 |  -1.039477   .1879249    -5.53   0.000    -1.417126   -.6618276
+  texas_2002 |   -.609273   .1599042    -3.81   0.000    -.9306124   -.2879335
+  texas_2003 |  -.3689972    .189378    -1.95   0.057    -.7495667    .0115722
+  texas_2004 |  -.7993267   .1850671    -4.32   0.000    -1.171233   -.4274205
+  texas_2005 |  -1.324795   .1889599    -7.01   0.000    -1.704524   -.9450655
+  texas_2006 |  -1.774361   .2133092    -8.32   0.000    -2.203021     -1.3457
+  texas_2007 |    -2.5802   .2000982   -12.89   0.000    -2.982313   -2.178088
+             |
+   statefips |
+          2  |     10.512   .0102379  1026.78   0.000     10.49142    10.53257
+          4  |   2.547054   .0301647    84.44   0.000     2.486435    2.607672
+          5  |    .597534   .0026834   222.68   0.000     .5921414    .6029265
+          6  |   4.445657   .0100125   444.01   0.000     4.425536    4.465778
+          8  |   10.00626   .0173407   577.04   0.000     9.971414    10.04111
+          9  |   7.034703   .0043202  1628.33   0.000     7.026021    7.043385
+         10  |    5.40887   .0113329   477.27   0.000     5.386096    5.431644
+         12  |   .5507566   .0199497    27.61   0.000     .5106663     .590847
+         13  |   5.439243   .0182212   298.51   0.000     5.402626     5.47586
+         15  |   4.700722   .0058209   807.56   0.000     4.689025     4.71242
+         16  |   6.231515     .01692   368.29   0.000     6.197513    6.265517
+         17  |   5.897376   .0040543  1454.62   0.000     5.889229    5.905523
+         18  |   5.353968   .0008639  6197.50   0.000     5.352232    5.355704
+         19  |   9.186594   .0067455  1361.89   0.000     9.173038    9.200149
+         20  |   8.478091    .001297  6536.85   0.000     8.475485    8.480698
+         21  |   .8551616   .0013223   646.73   0.000     .8525044    .8578188
+         22  |   .0048951   .0081171     0.60   0.549    -.0114169     .021207
+         23  |   4.451913   .0031393  1418.11   0.000     4.445604    4.458222
+         24  |   8.102207   .0052194  1552.33   0.000     8.091718    8.112696
+         25  |   6.072239    .003904  1555.39   0.000     6.064394    6.080085
+         26  |   3.502466   .0060943   574.71   0.000     3.490219    3.514713
+         27  |   11.44133   .0033844  3380.58   0.000     11.43452    11.44813
+         28  |  -.7872941   .0023676  -332.52   0.000    -.7920521   -.7825362
+         29  |   5.940933   .0002517  2.4e+04   0.000     5.940427    5.941439
+         30  |   5.412072   .0016277  3325.04   0.000     5.408801    5.415343
+         31  |   10.23808   .0021299  4806.85   0.000      10.2338    10.24236
+         32  |    7.25867   .0467643   155.22   0.000     7.164693    7.352646
+         33  |   9.858833    .005802  1699.21   0.000     9.847173    9.870492
+         34  |   4.852722   .0016864  2877.58   0.000     4.849333    4.856111
+         35  |   1.108383   .0107147   103.44   0.000     1.086851    1.129915
+         36  |   .7232498   .0054599   132.47   0.000     .7122778    .7342218
+         37  |    4.81445    .014504   331.94   0.000     4.785303    4.843597
+         38  |   9.267366   .0092513  1001.73   0.000     9.248775    9.285958
+         39  |   4.221574   .0067861   622.10   0.000     4.207937    4.235211
+         40  |   2.545728   .0019472  1307.35   0.000     2.541814    2.549641
+         41  |   5.185341   .0101915   508.79   0.000     5.164861    5.205822
+         42  |   1.890993   .0068063   277.83   0.000     1.877316    1.904671
+         44  |   5.495035   .0058654   936.86   0.000     5.483248    5.506822
+         45  |   2.565273   .0094304   272.02   0.000     2.546322    2.584225
+         46  |    9.54818    .001387  6884.20   0.000     9.545393    9.550968
+         47  |   2.383169    .006894   345.69   0.000     2.369315    2.397023
+         48  |   6.537266   .0741707    88.14   0.000     6.388215    6.686318
+         49  |   8.977656   .0210497   426.50   0.000     8.935355    9.019957
+         50  |   9.042128   .0019377  4666.53   0.000     9.038234    9.046021
+         51  |   6.907125   .0093174   741.32   0.000     6.888401    6.925849
+         53  |   5.760083   .0141275   407.72   0.000     5.731693    5.788473
+         54  |  -6.708163    .013036  -514.59   0.000    -6.734359   -6.681966
+         55  |    9.39324    .000572  1.6e+04   0.000      9.39209    9.394389
+         56  |   9.382444   .0043133  2175.23   0.000     9.373776    9.391112
+             |
+        year |
+       1981  |   .1034697   .0904245     1.14   0.258    -.0782452    .2851845
+       1982  |   .2170645   .1501816     1.45   0.155    -.0847367    .5188657
+       1983  |   .2598172   .1876432     1.38   0.172     -.117266    .6369004
+       1984  |   .6168897   .2232128     2.76   0.008     .1683268    1.065453
+       1985  |   1.026266   .2048381     5.01   0.000     .6146289    1.437904
+       1986  |   1.490592   .2267679     6.57   0.000     1.034884    1.946299
+       1987  |   1.818683   .2539793     7.16   0.000     1.308293    2.329074
+       1988  |   2.137885   .2511796     8.51   0.000     1.633121    2.642649
+       1989  |   2.698158   .2442731    11.05   0.000     2.207273    3.189043
+       1990  |   2.720818   .2569777    10.59   0.000     2.204402    3.237234
+       1991  |   2.401325   .2763929     8.69   0.000     1.845892    2.956757
+       1992  |   2.600919   .2881256     9.03   0.000     2.021909    3.179929
+       1993  |   2.479863   .3215735     7.71   0.000     1.833637    3.126089
+       1994  |   2.734592   .3960936     6.90   0.000     1.938612    3.530571
+       1995  |   2.783661   .4329088     6.43   0.000     1.913698    3.653623
+       1996  |   2.951757   .4037977     7.31   0.000     2.140295    3.763219
+       1997  |   3.288196   .3604549     9.12   0.000     2.563835    4.012557
+       1998  |   3.295533   .3489413     9.44   0.000     2.594309    3.996757
+       1999  |   3.306836   .3554496     9.30   0.000     2.592534    4.021139
+       2000  |   3.325133   .3030513    10.97   0.000     2.716128    3.934137
+       2001  |   3.068624   .3176712     9.66   0.000      2.43024    3.707008
+       2002  |   2.780087   .3265626     8.51   0.000     2.123835    3.436339
+       2003  |   2.414811   .3462603     6.97   0.000     1.718975    3.110647
+       2004  |   2.186807   .3766153     5.81   0.000     1.429971    2.943644
+       2005  |   2.312275   .4023773     5.75   0.000     1.503668    3.120883
+       2006  |   2.453508   .4438723     5.53   0.000     1.561513    3.345503
+       2007  |   2.376014   .4408637     5.39   0.000     1.490065    3.261963
+       2008  |    2.12483   .4673074     4.55   0.000      1.18574    3.063919
+       2009  |   1.495981   .4235793     3.53   0.001     .6447661    2.347195
+       2010  |   .8123009   .4300666     1.89   0.065    -.0519502    1.676552
+       2011  |   .2500227   .4343418     0.58   0.567    -.6228197    1.122865
+       2012  |  -.1495216   .4577093    -0.33   0.745    -1.069323    .7702796
+       2013  |  -.5914343   .4657396    -1.27   0.210    -1.527373    .3445044
+       2014  |  -1.020115   .4566259    -2.23   0.030    -1.937739   -.1024909
+       2015  |  -1.249505   .4518012    -2.77   0.008    -2.157434   -.3415769
+             |
+       _cons |   59.40025   .2820323   210.62   0.000     58.83349    59.96702
+------------------------------------------------------------------------------
+
+. 
+. * Guardar coeficientes manualmente
+. preserve
+
+. 
+. * Crear dataset con coeficientes
+. clear
+
+. set obs 16
+Number of observations (_N) was 0, now 16.
+
+. gen year = 1992 + _n - 1
+
+. gen coef = .
+(16 missing values generated)
+
+. gen se = .
+(16 missing values generated)
+
+. 
+. * 1997 es el año base (coeficiente = 0)
+. replace coef = 0 if year == 1997
+(1 real change made)
+
+. replace se = 0 if year == 1997
+(1 real change made)
+
+. 
+. * Guardar los coeficientes de los otros años
+. * Necesitarías extraerlos de la regresión anterior
+. * Por simplicidad, marcamos como missing por ahora
+. * (en el HTML usaremos los datos directos de la serie de tiempo)
+. 
+. gen ci_low = coef - 1.96*se
+(15 missing values generated)
+
+. gen ci_high = coef + 1.96*se
+(15 missing values generated)
+
+. 
+. export delimited using "results/eda/tables/event_study_coefs.csv", replace
+file results/eda/tables/event_study_coefs.csv saved
+
+. restore
+
+. 
+. drop texas_1992-texas_2007
+
+. 
+. ***********************************************
+. * PARTE 4: ANÁLISIS POR PERÍODOS
+. ***********************************************
+. 
+. di ""
+
+
+. di ""
+
+
+. di "=== PARTE 4: COMPARACIÓN POR PERÍODOS ==="
+=== PARTE 4: COMPARACIÓN POR PERÍODOS ===
+
+. di ""
+
+
+. 
+. * Definir períodos
+. gen period = 1 if year >= 1992 & year <= 1997
+(1,600 missing values generated)
+
+. replace period = 2 if year >= 1998 & year <= 2003
+(300 real changes made)
+
+. replace period = 3 if year >= 2004 & year <= 2007
+(200 real changes made)
+
+. 
+. label define period_lbl 1 "Pre (1992-1997)" ///
+>     2 "Post-HEL (1998-2003)" 3 "Post-HELOC (2004-2007)"
+
+. label values period period_lbl
+
+. 
+. * 4.1 Estadísticas por período
+. di ">>> 4.1 LFPR por Período y Grupo"
+>>> 4.1 LFPR por Período y Grupo
+
+. di ""
+
+
+. 
+. table period texas, stat(mean lfpr) stat(sd lfpr) stat(count lfpr) nformat(%6.2f)
+
+--------------------------------------------------------------
+                                |             Texas           
+                                |  Rest of US   Texas    Total
+--------------------------------+-----------------------------
+period                          |                             
+  Pre (1992-1997)               |                             
+    Mean                        |       67.67   69.19    67.70
+    Standard deviation          |        3.92    0.12     3.89
+    Number of nonmissing values |      294.00    6.00   300.00
+  Post-HEL (1998-2003)          |                             
+    Mean                        |       67.65   68.33    67.66
+    Standard deviation          |        3.86    0.41     3.82
+    Number of nonmissing values |      294.00    6.00   300.00
+  Post-HELOC (2004-2007)        |                             
+    Mean                        |       67.02   66.65    67.01
+    Standard deviation          |        3.79    0.68     3.75
+    Number of nonmissing values |      196.00    4.00   200.00
+  Total                         |                             
+    Mean                        |       67.50   68.23    67.51
+    Standard deviation          |        3.87    1.09     3.84
+    Number of nonmissing values |      784.00   16.00   800.00
+--------------------------------------------------------------
+
+. 
+. * 4.2 Cambios entre períodos
+. di ""
+
+
+. di ">>> 4.2 Cambios en LFPR entre Períodos"
+>>> 4.2 Cambios en LFPR entre Períodos
+
+. di ""
+
+
+. 
+. preserve
+
+. collapse (mean) lfpr [w=beapop], by(period texas)
+(analytic weights assumed)
+
+. 
+. * Calcular cambios
+. reshape wide lfpr, i(period) j(texas)
+(j = 0 1)
+
+Data                               Long   ->   Wide
+-----------------------------------------------------------------------------
+Number of observations                8   ->   4           
+Number of variables                   3   ->   3           
+j variable (2 values)             texas   ->   (dropped)
+xij variables:
+                                   lfpr   ->   lfpr0 lfpr1
+-----------------------------------------------------------------------------
+
+. rename lfpr0 lfpr_us
+
+. rename lfpr1 lfpr_tx
+
+. 
+. gen diff = lfpr_tx - lfpr_us
+
+. 
+. list period lfpr_tx lfpr_us diff, separator(0)
+
+     +-----------------------------------------------------------+
+     |                 period     lfpr_tx     lfpr_us       diff |
+     |-----------------------------------------------------------|
+  1. |        Pre (1992-1997)   69.190588    66.48369   2.706899 |
+  2. |   Post-HEL (1998-2003)   68.316033   66.715701   1.600332 |
+  3. | Post-HELOC (2004-2007)   66.636524   66.029486   .6070379 |
+  4. |                      .   66.675196   64.475943   2.199253 |
+     +-----------------------------------------------------------+
+
+. 
+. export delimited using "results/eda/tables/changes_by_period.csv", replace
+file results/eda/tables/changes_by_period.csv saved
+
+. restore
+
+. 
+. ***********************************************
+. * PARTE 5: HETEROGENEIDAD DESCRIPTIVA
+. ***********************************************
+. 
+. di ""
+
+
+. di ""
+
+
+. di "=== PARTE 5: HETEROGENEIDAD ==="
+=== PARTE 5: HETEROGENEIDAD ===
+
+. di ""
+
+
+. 
+. use "../replicate/data/basic_cps_IPUMS_lfp_by_group.dta", clear
+
+. 
+. * Preparar datos
+. keep if year>=1992 & year<=2007
+(171,487 observations deleted)
+
+. gen texas = (statefips==48)
+
+. 
+. * Definir períodos
+. gen period = 1 if year >= 1992 & year <= 1997
+(83,860 missing values generated)
+
+. replace period = 2 if year >= 1998 & year <= 2003
+(49,814 real changes made)
+
+. replace period = 3 if year >= 2004 & year <= 2007
+(34,046 real changes made)
+
+. 
+. * 5.1 Por género
+. di ">>> 5.1 LFPR por Género"
+>>> 5.1 LFPR por Género
+
+. di ""
+
+
+. 
+. preserve
+
+. collapse (mean) inlf [w=weight_all], by(period texas female)
+(analytic weights assumed)
+
+. 
+. reshape wide inlf, i(period female) j(texas)
+(j = 0 1)
+
+Data                               Long   ->   Wide
+-----------------------------------------------------------------------------
+Number of observations               12   ->   6           
+Number of variables                   4   ->   4           
+j variable (2 values)             texas   ->   (dropped)
+xij variables:
+                                   inlf   ->   inlf0 inlf1
+-----------------------------------------------------------------------------
+
+. rename inlf0 inlf_us
+
+. rename inlf1 inlf_tx
+
+. gen diff = inlf_tx - inlf_us
+
+. 
+. gen gender = "Male" if female==0
+(3 missing values generated)
+
+. replace gender = "Female" if female==1
+variable gender was str4 now str6
+(3 real changes made)
+
+. 
+. list period gender inlf_tx inlf_us diff, separator(0)
+
+     +---------------------------------------------------+
+     | period   gender    inlf_tx    inlf_us        diff |
+     |---------------------------------------------------|
+  1. |      1     Male   .7915524   .7496892    .0418631 |
+  2. |      1   Female    .598399   .5876514    .0107476 |
+  3. |      2     Male   .7800831   .7430008    .0370823 |
+  4. |      2   Female   .5957288    .599799   -.0040702 |
+  5. |      3     Male   .7617148   .7331938     .028521 |
+  6. |      3   Female   .5804887   .5956749   -.0151862 |
+     +---------------------------------------------------+
+
+. 
+. export delimited using "results/eda/tables/heterogeneity_gender.csv", replace
+file results/eda/tables/heterogeneity_gender.csv saved
+
+. restore
+
+. 
+. * 5.2 Por edad
+. di ""
+
+
+. di ">>> 5.2 LFPR por Grupo de Edad"
+>>> 5.2 LFPR por Grupo de Edad
+
+. di ""
+
+
+. 
+. preserve
+
+. collapse (mean) inlf [w=weight_all], by(period texas agegrp3cat)
+(analytic weights assumed)
+
+. 
+. reshape wide inlf, i(period agegrp3cat) j(texas)
+(j = 0 1)
+
+Data                               Long   ->   Wide
+-----------------------------------------------------------------------------
+Number of observations               18   ->   9           
+Number of variables                   4   ->   4           
+j variable (2 values)             texas   ->   (dropped)
+xij variables:
+                                   inlf   ->   inlf0 inlf1
+-----------------------------------------------------------------------------
+
+. rename inlf0 inlf_us
+
+. rename inlf1 inlf_tx
+
+. gen diff = inlf_tx - inlf_us
+
+. 
+. gen age_group = "16-24" if agegrp3cat==1
+(6 missing values generated)
+
+. replace age_group = "25-54" if agegrp3cat==2
+(3 real changes made)
+
+. replace age_group = "55+" if agegrp3cat==3
+(3 real changes made)
+
+. 
+. list period age_group inlf_tx inlf_us diff, separator(0)
+
+     +-----------------------------------------------------+
+     | period   age_gr~p    inlf_tx    inlf_us        diff |
+     |-----------------------------------------------------|
+  1. |      1      16-24   .6546194   .6618335   -.0072141 |
+  2. |      1      25-54   .8406371   .8364648    .0041723 |
+  3. |      1        55+   .3277386   .2998793    .0278594 |
+  4. |      2      16-24   .6338049   .6484414   -.0146366 |
+  5. |      2      25-54   .8300369   .8378682   -.0078313 |
+  6. |      2        55+   .3623471   .3335967    .0287504 |
+  7. |      3      16-24    .586429   .6125135   -.0260845 |
+  8. |      3      25-54   .8182286   .8298857   -.0116571 |
+  9. |      3        55+   .3952131   .3768752    .0183379 |
+     +-----------------------------------------------------+
+
+. 
+. export delimited using "results/eda/tables/heterogeneity_age.csv", replace
+file results/eda/tables/heterogeneity_age.csv saved
+
+. restore
+
+. 
+. * 5.3 Por educación
+. di ""
+
+
+. di ">>> 5.3 LFPR por Nivel Educativo"
+>>> 5.3 LFPR por Nivel Educativo
+
+. di ""
+
+
+. 
+. * Verificar si existe la variable de educación
+. capture confirm variable educat
+
+. if _rc != 0 {
+.     di "   ⚠ Variable educat no encontrada - omitiendo análisis por educación"
+   ⚠ Variable educat no encontrada - omitiendo análisis por educación
+. }
+
+. else {
+.     preserve
+.     collapse (mean) inlf [w=weight_all], by(period texas educat)
+. 
+.     reshape wide inlf, i(period educat) j(texas)
+.     rename inlf0 inlf_us
+.     rename inlf1 inlf_tx
+.     gen diff = inlf_tx - inlf_us
+. 
+.     gen education = "<HS" if educat==1
+.     replace education = "HS" if educat==2
+.     replace education = "Some College" if educat==3
+.     replace education = "College+" if educat==4
+. 
+.     list period education inlf_tx inlf_us diff, separator(0)
+. 
+.     export delimited using "results/eda/tables/heterogeneity_education.csv", replace
+.     restore
+. }
+
+. 
+. * 5.4 Por raza
+. di ""
+
+
+. di ">>> 5.4 LFPR por Raza"
+>>> 5.4 LFPR por Raza
+
+. di ""
+
+
+. 
+. * Verificar si existe la variable de raza
+. capture confirm variable racecat
+
+. if _rc != 0 {
+.     di "   ⚠ Variable racecat no encontrada - omitiendo análisis por raza"
+   ⚠ Variable racecat no encontrada - omitiendo análisis por raza
+. }
+
+. else {
+.     preserve
+.     collapse (mean) inlf [w=weight_all], by(period texas racecat)
+. 
+.     reshape wide inlf, i(period racecat) j(texas)
+.     rename inlf0 inlf_us
+.     rename inlf1 inlf_tx
+.     gen diff = inlf_tx - inlf_us
+. 
+.     gen race = "White" if racecat==1
+.     replace race = "Black" if racecat==2
+.     replace race = "Other" if racecat==3
+. 
+.     list period race inlf_tx inlf_us diff, separator(0)
+. 
+.     export delimited using "results/eda/tables/heterogeneity_race.csv", replace
+.     restore
+. }
+
+. 
+. ***********************************************
+. * PARTE 6: CREAR FIGURAS PARA HTML
+. ***********************************************
+. 
+. di ""
+
+
+. di ""
+
+
+. di "=== PARTE 6: GENERANDO FIGURAS ==="
+=== PARTE 6: GENERANDO FIGURAS ===
+
+. di ""
+
+
+. 
+. use "../replicate/data/state_year_panel_dataset.dta", clear
+
+. 
+. * 6.1 Serie de Tiempo Principal: LFPR Texas vs US
+. di ">>> 6.1 Figura Principal: LFPR Texas vs US"
+>>> 6.1 Figura Principal: LFPR Texas vs US
+
+. 
+. preserve
+
+. collapse (mean) lfpr [w=beapop], by(year texas)
+(analytic weights assumed)
+
+. reshape wide lfpr, i(year) j(texas)
+(j = 0 1)
+
+Data                               Long   ->   Wide
+-----------------------------------------------------------------------------
+Number of observations               72   ->   36          
+Number of variables                   3   ->   3           
+j variable (2 values)             texas   ->   (dropped)
+xij variables:
+                                   lfpr   ->   lfpr0 lfpr1
+-----------------------------------------------------------------------------
+
+. rename lfpr0 lfpr_us
+
+. rename lfpr1 lfpr_tx
+
+. 
+. twoway (line lfpr_tx year, lcolor("227 26 28") lwidth(thick) lpattern(solid)) ///
+>        (line lfpr_us year, lcolor("51 160 44") lwidth(medthick) lpattern(dash)), ///
+>        xline(1997.5 2003.5, lpattern(shortdash) lcolor(gs10)) ///
+>        xlabel(1992(2)2007, labsize(medium)) ///
+>        ylabel(64(1)70, labsize(medium) format(%3.0f)) ///
+>        legend(label(1 "Texas (tratado)") label(2 "Resto de US (control)") ///
+>            pos(6) rows(1) size(medium)) ///
+>        title("Labor Force Participation Rate", size(large) color(black)) ///
+>        subtitle("Texas vs Resto de Estados Unidos", size(medium)) ///
+>        ytitle("LFPR (%)", size(medium)) xtitle("Año", size(medium)) ///
+>        text(69.5 1997.5 "HEL" "{&larr}", place(e) size(small) color(gs8)) ///
+>        text(69.5 2003.5 "HELOC" "{&larr}", place(e) size(small) color(gs8)) ///
+>        note("Nota: Líneas verticales marcan 1997 (Home Equity Loans) y 2003 (Home Equity Lines of Credit)" ///
+>             "Fuente: BLS-LAUS. Promedio de US ponderado por población estatal.", ///
+>             size(vsmall)) ///
+>        graphregion(color(white)) bgcolor(white) ///
+>        plotregion(margin(small))
+
+. 
+. graph export "results/eda/figures/fig1_lfpr_timeseries.png", replace width(1400) height(900)
+file /Users/angelsamuelsuescarios/Documents/Maestria/ReplicationGames/trabajo/results/eda/figures/fig1_lfpr_timeseries.png saved as PNG format
+
+. di "   ✓ Figura guardada: fig1_lfpr_timeseries.png"
+   ✓ Figura guardada: fig1_lfpr_timeseries.png
+
+. restore
+
+. 
+. * 6.2 Diferencia Texas - US a lo largo del tiempo
+. preserve
+
+. collapse (mean) lfpr [w=beapop], by(year texas)
+(analytic weights assumed)
+
+. reshape wide lfpr, i(year) j(texas)
+(j = 0 1)
+
+Data                               Long   ->   Wide
+-----------------------------------------------------------------------------
+Number of observations               72   ->   36          
+Number of variables                   3   ->   3           
+j variable (2 values)             texas   ->   (dropped)
+xij variables:
+                                   lfpr   ->   lfpr0 lfpr1
+-----------------------------------------------------------------------------
+
+. rename lfpr0 lfpr_us
+
+. rename lfpr1 lfpr_tx
+
+. gen diff_lfpr = lfpr_tx - lfpr_us
+
+. 
+. gen period_shading = 0
+
+. replace period_shading = 1 if year >= 1998 & year <= 2003
+(6 real changes made)
+
+. replace period_shading = 2 if year >= 2004
+(12 real changes made)
+
+. 
+. twoway (line diff_lfpr year, lcolor("178 24 43") lwidth(thick) lpattern(solid)) ///
+>        (scatter diff_lfpr year, mcolor("178 24 43") msize(medium) msymbol(circle)), ///
+>        xline(1997.5 2003.5, lpattern(shortdash) lcolor(gs10)) ///
+>        yline(0, lpattern(solid) lcolor(gs8)) ///
+>        xlabel(1992(2)2007, labsize(medium)) ///
+>        ylabel(-2(0.5)3, labsize(medium) format(%3.1f)) ///
+>        legend(off) ///
+>        title("Brecha Texas - Resto de US", size(large)) ///
+>        subtitle("Diferencia en LFPR (puntos porcentuales)", size(medium)) ///
+>        ytitle("Diferencia en LFPR (pp)", size(medium)) xtitle("Año", size(medium)) ///
+>        note("Nota: Línea en cero representa paridad entre Texas y resto de US." ///
+>             "Valores positivos = Texas tiene mayor LFPR.", size(vsmall)) ///
+>        graphregion(color(white)) bgcolor(white) ///
+>        plotregion(margin(small))
+
+. 
+. graph export "results/eda/figures/fig2_diff_timeseries.png", replace width(1400) height(900)
+file /Users/angelsamuelsuescarios/Documents/Maestria/ReplicationGames/trabajo/results/eda/figures/fig2_diff_timeseries.png saved as PNG format
+
+. di "   ✓ Figura guardada: fig2_diff_timeseries.png"
+   ✓ Figura guardada: fig2_diff_timeseries.png
+
+. 
+. * Guardar datos para HTML
+. export delimited using "results/eda/tables/lfpr_timeseries.csv", replace
+file results/eda/tables/lfpr_timeseries.csv saved
+
+. restore
+
+. 
+. * 6.3 Heterogeneidad por género
+. use "../replicate/data/basic_cps_IPUMS_lfp_by_group.dta", clear
+
+. keep if year>=1992 & year<=2007
+(171,487 observations deleted)
+
+. gen texas = (statefips==48)
+
+. gen period = 1 if year >= 1992 & year <= 1997
+(83,860 missing values generated)
+
+. replace period = 2 if year >= 1998 & year <= 2003
+(49,814 real changes made)
+
+. replace period = 3 if year >= 2004 & year <= 2007
+(34,046 real changes made)
+
+. 
+. preserve
+
+. collapse (mean) inlf [w=weight_all], by(period texas female)
+(analytic weights assumed)
+
+. 
+. gen group = 1 if texas==0 & female==0
+(9 missing values generated)
+
+. replace group = 2 if texas==1 & female==0
+(3 real changes made)
+
+. replace group = 3 if texas==0 & female==1
+(3 real changes made)
+
+. replace group = 4 if texas==1 & female==1
+(3 real changes made)
+
+. 
+. label define period_lbl 1 "Pre" 2 "HEL" 3 "HELOC"
+
+. label values period period_lbl
+
+. 
+. separate inlf, by(female) veryshortlabel
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+inlf0           float   %9.0g                 0
+inlf1           float   %9.0g                 1
+
+. 
+. graph bar inlf0 inlf1 if texas==1, over(period) ///
+>     legend(label(1 "Hombres") label(2 "Mujeres") pos(6) rows(1) size(medium)) ///
+>     bar(1, color("106 61 154")) bar(2, color("202 178 214")) ///
+>     ytitle("LFPR (%)", size(medium)) ///
+>     ylabel(0(10)100, labsize(medium) format(%2.0f)) ///
+>     title("Heterogeneidad por Género - Texas", size(large)) ///
+>     subtitle("LFPR por período y género", size(medium)) ///
+>     note("Fuente: CPS-IPUMS data, ponderado por población", size(vsmall)) ///
+>     graphregion(color(white)) bgcolor(white)
+
+. 
+. graph export "results/eda/figures/fig3_heterogeneity_gender.png", replace width(1400) height(900)
+file /Users/angelsamuelsuescarios/Documents/Maestria/ReplicationGames/trabajo/results/eda/figures/fig3_heterogeneity_gender.png saved as PNG format
+
+. di "   ✓ Figura guardada: fig3_heterogeneity_gender.png"
+   ✓ Figura guardada: fig3_heterogeneity_gender.png
+
+. restore
+
+. 
+. ***********************************************
+. * PARTE 7: RESUMEN EJECUTIVO
+. ***********************************************
+. 
+. di ""
+
+
+. di ""
+
+
+. di "=============================================="
+==============================================
+
+. di "   RESUMEN EJECUTIVO - EDA"
+   RESUMEN EJECUTIVO - EDA
+
+. di "=============================================="
+==============================================
+
+. di ""
+
+
+. 
+. use "../replicate/data/state_year_panel_dataset.dta", clear
+
+. 
+. * Calcular estadísticas clave
+. qui sum lfpr if texas==1 & year<1998
+
+. local tx_pre = r(mean)
+
+. qui sum lfpr if texas==1 & year>=1998
+
+. local tx_post = r(mean)
+
+. local tx_change = `tx_post' - `tx_pre'
+
+. 
+. qui sum lfpr if texas==0 & year<1998
+
+. local us_pre = r(mean)
+
+. qui sum lfpr if texas==0 & year>=1998
+
+. local us_post = r(mean)
+
+. local us_change = `us_post' - `us_pre'
+
+. 
+. local did_simple = `tx_change' - `us_change'
+
+. 
+. di "HALLAZGOS PRINCIPALES:"
+HALLAZGOS PRINCIPALES:
+
+. di ""
+
+
+. di "1. LFPR en Texas (pre-1998):  " %5.2f `tx_pre' "%"
+1. LFPR en Texas (pre-1998):  68.43%
+
+. di "   LFPR en Texas (post-1998): " %5.2f `tx_post' "%"
+   LFPR en Texas (post-1998): 66.35%
+
+. di "   Cambio en Texas:           " %5.2f `tx_change' " pp"
+   Cambio en Texas:           -2.08 pp
+
+. di ""
+
+
+. di "2. LFPR en US (pre-1998):     " %5.2f `us_pre' "%"
+2. LFPR en US (pre-1998):     66.46%
+
+. di "   LFPR en US (post-1998):    " %5.2f `us_post' "%"
+   LFPR en US (post-1998):    65.99%
+
+. di "   Cambio en US:              " %5.2f `us_change' " pp"
+   Cambio en US:              -0.47 pp
+
+. di ""
+
+
+. di "3. Efecto DID (simple):       " %5.2f `did_simple' " pp"
+3. Efecto DID (simple):       -1.61 pp
+
+. di ""
+
+
+. di "4. Interpretación:"
+4. Interpretación:
+
+. if `did_simple' < 0 {
+.     di "   → LFPR en Texas CAYÓ más que en resto de US"
+   → LFPR en Texas CAYÓ más que en resto de US
+.     di "   → Consistente con hipótesis de wealth effect"
+   → Consistente con hipótesis de wealth effect
+.     di "   → Acceso a home equity → menos necesidad de trabajar"
+   → Acceso a home equity → menos necesidad de trabajar
+. }
+
+. else {
+.     di "   → LFPR en Texas SUBIÓ más que en resto de US"
+.     di "   → Inconsistente con hipótesis de wealth effect"
+. }
+
+. di ""
+
+
+. di "=============================================="
+==============================================
+
+. di ""
+
+
+. 
+. * Guardar resumen en archivo
+. file open summary using "results/eda/eda_summary.txt", write replace
+
+. file write summary "RESUMEN EDA - Kumar & Liang (2024) Replication" _n
+
+. file write summary "============================================" _n _n
+
+. file write summary "LFPR Texas Pre-1998:  " %5.2f (`tx_pre') "%" _n
+
+. file write summary "LFPR Texas Post-1998: " %5.2f (`tx_post') "%" _n
+
+. file write summary "Cambio Texas:         " %5.2f (`tx_change') " pp" _n _n
+
+. file write summary "LFPR US Pre-1998:     " %5.2f (`us_pre') "%" _n
+
+. file write summary "LFPR US Post-1998:    " %5.2f (`us_post') "%" _n
+
+. file write summary "Cambio US:            " %5.2f (`us_change') " pp" _n _n
+
+. file write summary "DID Effect:           " %5.2f (`did_simple') " pp" _n
+
+. file close summary
+
+. 
+. di "✅ ANÁLISIS COMPLETADO"
+✅ ANÁLISIS COMPLETADO
+
+. di ""
+
+
+. di "Outputs generados:"
+Outputs generados:
+
+. di "   - Tablas CSV:  results/eda/tables/"
+   - Tablas CSV:  results/eda/tables/
+
+. di "   - Figuras PNG: results/eda/figures/"
+   - Figuras PNG: results/eda/figures/
+
+. di "   - Log file:    results/eda/eda_log.txt"
+   - Log file:    results/eda/eda_log.txt
+
+. di "   - Resumen:     results/eda/eda_summary.txt"
+   - Resumen:     results/eda/eda_summary.txt
+
+. di ""
+
+
+. 
+. log close
+      name:  <unnamed>
+       log:  /Users/angelsamuelsuescarios/Documents/Maestria/ReplicationGames/trabajo/results/eda/eda_log.txt
+  log type:  text
+ closed on:  21 Oct 2025, 03:16:45
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

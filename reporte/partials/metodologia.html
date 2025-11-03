@@ -1,0 +1,126 @@
+  <!-- TAB: METODOLOGÍA (mantener del HTML anterior) -->
+     
+            <h2>🔬 Metodología Econométrica</h2>
+            <p class="lead-paragraph">
+            Kumar y Liang (2024) enfrentan un desafío econométrico fundamental: estimar el efecto causal del acceso a crédito hipotecario sobre la decisión de participación laboral. Como no podemos asignar aleatoriamente el acceso a crédito, los autores aprovechan un experimento natural generado por reformas constitucionales en Texas.
+            </p>
+
+            <div class="methodology-narrative">
+                <h3>🏛️ El Experimento Natural</h3>
+                
+                <p>En 1997, Texas aprobó una enmienda constitucional que permitió por primera vez los préstamos con garantía hipotecaria (HEL). Durante más de un siglo, la constitución texana había prohibido este tipo de crédito, herencia de políticas proteccionistas de la Era de Reconstrucción post-Guerra Civil. El 4 de noviembre de 1997, los votantes aprobaron la Proposición 1 con el 83% de apoyo, permitiendo a los propietarios extraer hasta el 80% del valor de su vivienda.</p>
+
+                <p>Seis años después, en 2003, una segunda reforma autorizó las líneas de crédito con garantía hipotecaria (HELOC), instrumentos más flexibles que funcionan como tarjetas de crédito respaldadas por la vivienda. Estas dos reformas constituyen shocks <strong>exógenos</strong> al acceso crediticio: fueron decisiones político-institucionales que no respondieron a condiciones económicas de Texas que también afectaran directamente la participación laboral.</p>
+
+                <div class="insight-box">
+                    <strong>🔑 Clave para identificación causal:</strong> Las reformas fueron aprobadas por votación popular después de años de debate legislativo, no como respuesta a crisis económica o boom laboral. Esto permite interpretarlas como "tratamiento" exógeno para estimar efectos causales.
+                </div>
+
+                <h3>📊 Método 1: Diferencias-en-Diferencias (DID)</h3>
+
+                <p>El DID compara cómo evoluciona la participación laboral en Texas (tratado) versus el resto de EE.UU. (control), antes y después de 1997. La ecuación estimada es:</p>
+
+                <div class="equation-display">
+                    <code style="display: block;">LFPR<sub>st</sub> = β<sub>0</sub> + β<sub>1</sub>(Texas<sub>s</sub> × Post<sub>t</sub>) + γ'X<sub>st</sub> + α<sub>s</sub> + δ<sub>t</sub> + ε<sub>st</sub></code>
+                </div>
+
+                <p><strong>Componentes de la ecuación:</strong></p>
+                <ul class="explained-components">
+                    <li><strong>LFPR<sub>st</sub>:</strong> Tasa de participación laboral en estado <em>s</em>, año <em>t</em></li>
+                    <li><strong>Texas<sub>s</sub> × Post<sub>t</sub>:</strong> Interacción que vale 1 solo para Texas después de 1997. El coeficiente <strong>β<sub>1</sub></strong> es el efecto causal de interés</li>
+                    <li><strong>α<sub>s</sub>:</strong> Efectos fijos de estado (absorben diferencias permanentes entre estados)</li>
+                    <li><strong>δ<sub>t</sub>:</strong> Efectos fijos de año (controlan shocks nacionales como recesiones)</li>
+                    <li><strong>X<sub>st</sub>:</strong> Controles: salarios, impuestos, precios de vivienda, demografía</li>
+                </ul>
+
+                <h4>⚠️ Supuesto crítico: Tendencias Paralelas</h4>
+
+                <p>El DID requiere que, sin el tratamiento, Texas y el resto de EE.UU. habrían seguido tendencias paralelas en LFPR. Los autores verifican esto de tres maneras:</p>
+
+                <ol class="verification-methods">
+                    <li><strong>Event Study visual:</strong> Grafican coeficientes para cada año 1992-1997. Si son estadísticamente cero, indica parallel trends. Resultado: fluctúan alrededor de cero.</li>
+                    <li><strong>Test F conjunto:</strong> Prueban H₀: todos los coeficientes pre-1997 son cero. P-value = 0.42 → No rechazan → Evidencia a favor de parallel trends.</li>
+                    <li><strong>Balance en covariables:</strong> Texas y resto de EE.UU. son similares en edad, educación, raza en 1992-1997 (ver tab "EDA y Calidad").</li>
+                </ol>
+
+                <h4>🚧 Limitaciones del DID</h4>
+
+                <ul class="limitations-list">
+                    <li><strong>N=1:</strong> Solo un estado tratado. Inferencia estándar asume N→∞. Solución: inferencia basada en placebos.</li>
+                    <li><strong>Confounders temporales:</strong> Boom petrolero 2003-2007 coincide con post-HELOC. Como Texas es productor de petróleo, podría confundir efectos.</li>
+                    <li><strong>Spillovers:</strong> Si trabajadores migraron entre estados por las reformas, contamina el grupo control.</li>
+                </ul>
+
+                <h3>🎯 Método 2: Control Sintético (SCM)</h3>
+
+                <p>Para abordar limitaciones del DID, los autores construyen un "Texas sintético" como combinación ponderada de estados control que replique fielmente a Texas antes de 1997:</p>
+
+                <div class="equation-display">
+                    <code>Texas Sintético = w₁·California + w₂·Florida + ... + w₄₉·Wyoming</code>
+                    <p style="margin-top: 10px; font-size: 0.95em;">Los pesos (w₁, w₂, ..., w₄₉) se eligen para minimizar diferencias pre-1997 en LFPR, salarios, demografía, etc.</p>
+                </div>
+
+                <p><strong>Ventajas sobre DID:</strong></p>
+                <ul class="advantages-list">
+                    <li><strong>No requiere parallel trends:</strong> El supuesto es más débil - solo necesita que la combinación sintética replique el contrafactual</li>
+                    <li><strong>Transparencia:</strong> Los pesos revelan qué estados son más similares a Texas</li>
+                    <li><strong>Validación visual:</strong> Gráfica muestra qué tan bien el sintético replica a Texas pre-1997</li>
+                </ul>
+
+                <h4>📈 Inferencia con Placebos</h4>
+
+                <p>Con N=1, no hay inferencia estándar. Los autores aplican SCM a cada estado control (fingiendo que fue "tratado" en 1997) y comparan el gap de Texas con la distribución de gaps placebo. Si Texas es extremo en esa distribución, hay evidencia de efecto significativo.</p>
+
+                <h3>🔢 Método 3: Completación de Matrices (MC-NNM)</h3>
+
+                <p>El método más sofisticado trata los datos como una matriz (estados × años) y explota que tiene estructura de bajo rango. La idea: estados comparten factores latentes comunes (ciclos económicos, tendencias demográficas), por lo que la matriz completa debería tener pocos valores singulares grandes.</p>
+
+                <p><strong>MC-NNM</strong> imputa valores contrafactuales para Texas post-1997 minimizando la norma nuclear (suma de valores singulares) sujeto a replicar bien los valores observados.</p>
+
+                <p><strong>Ventajas sobre SCM:</strong></p>
+                <ul class="advantages-list">
+                    <li><strong>No requiere especificar donor pool:</strong> Todos los estados contribuyen automáticamente</li>
+                    <li><strong>Maneja missing data:</strong> Puede interpolar valores faltantes naturalmente</li>
+                    <li><strong>Mejor ajuste:</strong> Empíricamente replica mejor a Texas pre-1997</li>
+                </ul>
+
+                <h3>📋 Comparación de Resultados</h3>
+
+                <p>Los tres métodos convergen en magnitud y signo, lo que aumenta credibilidad:</p>
+
+                <table style="width: 100%; margin-top: 20px;">
+                    <thead>
+                        <tr>
+                            <th>Método</th>
+                            <th>Efecto 1998-2007</th>
+                            <th>Post-HEL (1998-2003)</th>
+                            <th>Post-HELOC (2004-2007)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>DID</strong></td>
+                            <td>-1.27 pp</td>
+                            <td>-0.8 pp</td>
+                            <td>-1.8 pp</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SCM-ADH</strong></td>
+                            <td>-1.01 pp</td>
+                            <td>-0.7 pp</td>
+                            <td>-1.5 pp</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MC-NNM</strong></td>
+                            <td>-1.19 pp</td>
+                            <td>-0.9 pp</td>
+                            <td>-1.6 pp</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="insight-box" style="margin-top: 25px;">
+                    <strong>💡 Interpretación:</strong> El acceso a crédito hipotecario redujo la participación laboral en Texas aproximadamente 1-1.5 puntos porcentuales. Los efectos son más pronunciados después de 2003 cuando se autorizaron las HELOCs (líneas de crédito más flexibles). La convergencia entre métodos robustece los hallazgos.
+                </div>
+            </div>
+        </div>

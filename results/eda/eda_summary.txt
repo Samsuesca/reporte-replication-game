@@ -1,0 +1,12 @@
+RESUMEN EDA - Kumar & Liang (2024) Replication
+============================================
+
+LFPR Texas Pre-1998:  68.43%
+LFPR Texas Post-1998: 66.35%
+Cambio Texas:         -2.08 pp
+
+LFPR US Pre-1998:     66.46%
+LFPR US Post-1998:    65.99%
+Cambio US:            -0.47 pp
+
+DID Effect:           -1.61 pp

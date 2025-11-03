@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Reporte de replicación del paper 'Labor Market Effects of Credit Constraints' de Kumar & Liang (2024)">
+    <meta name="author" content="Samuel Suesca Rios">
+    <title>Reporte de Replicación - Kumar & Liang (2024)</title>
+
+    <!-- External Dependencies -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <!-- Local Styles and Scripts -->
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/embedded_data.js"></script>
+    <script src="js/scripts.js" defer></script>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header>
+            <h1>📊 Reporte de Replicación</h1>
+            <div class="subtitle">Labor Market Effects of Credit Constraints: Evidence from a Natural Experiment</div>
+            <div class="author-info">
+                <strong>Paper Original:</strong> Anil Kumar & Che-Yuan Liang (AEJ: Economic Policy, 2024)<br>
+                <strong>Replicador:</strong> Samuel Suesca Rios | <strong>Fecha:</strong> Octubre 2025<br>
+                <strong>Curso:</strong> Replication Games - Maestría en Economía<br>
+                <strong>DOI Original:</strong> <a href="https://doi.org/10.1257/pol.20200683" target="_blank">10.1257/pol.20200683</a>
+            </div>
+        </header>
+
+        <!-- NAVIGATION TABS -->
+        <nav class="nav-tabs">
+            <button class="tab-button active" data-tab="overview">📋 Overview</button>
+            <button class="tab-button" data-tab="datasets">💾 Conjuntos de Datos</button>
+            <button class="tab-button" data-tab="metodologia">🔬 Metodología</button>
+            <button class="tab-button" data-tab="eda">📊 EDA y Calidad</button>
+            <button class="tab-button" data-tab="mapas">🗺️ Mapas</button>
+            <button class="tab-button" data-tab="resultados">📈 Resultados</button>
+            <button class="tab-button" data-tab="analisis">🔍 Análisis Crítico</button>
+            <button class="tab-button" data-tab="tracker">✅ Seguimiento de Replicación</button>
+            <button class="tab-button" data-tab="extensiones">🎯 Profundización del Paper</button>
+
+        </nav>
+
+        <!-- TAB CONTAINERS (se llenarán dinámicamente excepto Overview) -->
+
+        <!-- TAB: OVERVIEW (Pre-cargado) -->
+        <div id="overview" class="tab-content active" data-loaded="true">
+            <div class="card">
+                <h2>🎯 La Historia Detrás del Hallazgo</h2>
+
+                <div class="lead-paragraph">
+                    En 1997, algo extraordinario sucedió en Texas. Los votantes aprobaron una enmienda constitucional que, por primera vez en la historia del estado,
+                    permitió a los propietarios de viviendas usar su patrimonio inmobiliario como garantía para obtener préstamos. Este cambio aparentemente técnico
+                    desencadenó un experimento natural perfecto para estudiar una pregunta fundamental en economía: <strong>¿qué sucede cuando las familias repentinamente
+                    obtienen acceso a liquidez que antes estaba "atrapada" en sus casas?</strong>
+                </div>
+
+                <h3>🏛️ El Contexto: Texas como Laboratorio Natural</h3>
+
+                <p>Para entender por qué este paper es tan importante, necesitamos retroceder un poco en el tiempo. Históricamente, Texas fue uno de los últimos estados
+                en prohibir los préstamos con garantía hipotecaria (home equity lending). Esta prohibición, establecida en la constitución estatal de 1876, buscaba
+                proteger a las familias de perder sus hogares ante acreedores predatorios durante la era de Reconstrucción post-Guerra Civil.</p>
+
+                <p>Durante más de 120 años, esta restricción se mantuvo intacta. Los texanos eran propietarios de viviendas en proporciones similares al resto del país,
+                pero no podían usar su patrimonio inmobiliario como colateral para obtener crédito. Mientras en California, Nueva York o Florida una familia podía sacar
+                un home equity loan para pagar la universidad de sus hijos o renovar su casa, en Texas esto era legalmente imposible.</p>
+
+                <p>Todo cambió el 4 de septiembre de 1997, cuando el 83% de los votantes texanos aprobaron la <strong>Proposition 10</strong>, legalizando los home equity loans (HEL).
+                Seis años después, en 2003, se expandió aún más el acceso permitiendo las home equity lines of credit (HELOC), líneas de crédito rotativas respaldadas
+                por el valor de la vivienda.</p>
+
+                <div class="stats-grid">
+                    <div class="stat-box purple">
+                        <div class="stat-label">Efecto Estimado (DID)</div>
+                        <div class="stat-value">-1.61 pp</div>
+                        <div class="stat-note">Caída en LFPR</div>
+                    </div>
+                    <div class="stat-box blue">
+                        <div class="stat-label">Periodo de Análisis</div>
+                        <div class="stat-value">1992-2007</div>
+                        <div class="stat-note">16 años de datos</div>
+                    </div>
+                    <div class="stat-box green">
+                        <div class="stat-label">Unidades Tratadas</div>
+                        <div class="stat-value">1</div>
+                        <div class="stat-note">Texas vs 50 controles</div>
+                    </div>
+                    <div class="stat-box orange">
+                        <div class="stat-label">Métodos Validados</div>
+                        <div class="stat-value">4</div>
+                        <div class="stat-note">DID, SCM, SCM-EN, MC-NNM</div>
+                    </div>
+                </div>
+
+                <h3>🔍 La Pregunta que Motivó Todo</h3>
+
+                <p>Kumar y Liang (2024) se preguntaron: si de repente millones de familias pueden acceder a decenas de miles de dólares en liquidez usando sus casas
+                como garantía, ¿cambiarán sus decisiones laborales? La teoría económica sugiere dos efectos opuestos:</p>
+
+                <div class="insight-box">
+                    <p><strong>🔹 Wealth Effect (Efecto Riqueza):</strong> Al tener más liquidez disponible, las familias se sienten más ricas y pueden permitirse
+                    trabajar menos. Es como ganar la lotería en versión moderada: no vas a renunciar inmediatamente, pero quizás te tomas más tiempo libre,
+                    reduces tus horas, o uno de los cónyuges sale del mercado laboral.</p>
+
+                    <p><strong>🔸 Entrepreneurship Effect (Efecto Emprendimiento):</strong> El acceso a crédito puede permitir que personas con buenas ideas de negocio
+                    pero sin capital inicial finalmente puedan emprender. Esto podría aumentar la participación laboral (como auto-empleo) o al menos mantenerla constante.</p>
+                </div>
+
+                <p>¿Cuál efecto domina? Esa es la pregunta de los $64,000. Y Texas en 1997-2003 ofrece el escenario perfecto para responderla.</p>
+
+                <h3>🎯 El Hallazgo Central: El Wealth Effect Gana</h3>
+
+                <div class="alert alert-success">
+                    <strong>✅ Resultado Principal Replicado:</strong> Después de las reformas de 1997 y 2003, la tasa de participación laboral (LFPR) en Texas cayó
+                    aproximadamente <strong>1.6 puntos porcentuales</strong> en comparación con el contrafactual (lo que hubiera pasado sin las reformas).
+                    Este efecto es:
+                    <ul>
+                        <li><strong>Estadísticamente significativo</strong> según múltiples tests de permutación</li>
+                        <li><strong>Económicamente sustancial</strong> (equivale a ~400,000 personas saliendo de la fuerza laboral)</li>
+                        <li><strong>Persistente en el tiempo</strong> (no es un efecto temporal que desaparece rápidamente)</li>
+                        <li><strong>Robusto a múltiples especificaciones</strong> (DID, SCM, MC-NNM todos convergen)</li>
+                    </ul>
+                </div>
+
+                <h3>🧩 ¿Cómo Funciona el Mecanismo?</h3>
+
+                <p>El paper no solo establece que existe un efecto, sino que también investiga <em>por qué</em> sucede. La evidencia apunta a un canal claro:</p>
+
+                <p><strong>1. Aumento de Precios de Vivienda →</strong> Las reformas aumentaron la demanda por viviendas (más gente quiere comprar casas que ahora
+                sirven como "ATM implícito"). Texas experimentó un boom inmobiliario post-1997.</p>
+
+                <p><strong>2. Mayor Home Equity Disponible →</strong> Los propietarios existentes vieron crecer el valor de sus casas, y ahora podían extraer ese valor
+                como liquidez.</p>
+
+                <p><strong>3. Reducción de Restricciones de Liquidez →</strong> Familias que antes tenían riqueza "ilíquida" (su casa) ahora tienen acceso a cash.</p>
+
+                <p><strong>4. Ajuste en Oferta Laboral →</strong> Con más liquidez disponible, especialmente grupos demográficos con mayor elasticidad de oferta laboral
+                (mujeres casadas, trabajadores con educación superior, minorías) optan por trabajar menos.</p>
+
+                <h3>📊 Quiénes Se Vieron Más Afectados</h3>
+
+                <p>Uno de los hallazgos más interesantes del paper es que el efecto <strong>no es homogéneo</strong>. Los autores encuentran que la reducción en
+                participación laboral fue más pronunciada en:</p>
+
+                <div class="stats-grid">
+                    <div class="stat-box purple">
+                        <div class="stat-label">Mujeres</div>
+                        <div class="stat-value">-2.3 pp</div>
+                        <div class="stat-note">Mayor elasticidad laboral</div>
+                    </div>
+                    <div class="stat-box blue">
+                        <div class="stat-label">Prime-Age (25-54)</div>
+                        <div class="stat-value">-2.1 pp</div>
+                        <div class="stat-note">Decisión margen intensivo</div>
+                    </div>
+                    <div class="stat-box green">
+                        <div class="stat-label">Educados (College+)</div>
+                        <div class="stat-value">-1.9 pp</div>
+                        <div class="stat-note">Más acceso a HEL</div>
+                    </div>
+                    <div class="stat-box orange">
+                        <div class="stat-label">Minorías</div>
+                        <div class="stat-value">-2.4 pp</div>
+                        <div class="stat-note">Mayor impacto marginal</div>
+                    </div>
+                </div>
+
+                <p>Esto tiene sentido económico: estos son precisamente los grupos que (a) tienen mayor elasticidad de oferta laboral, y (b) eran más propensos
+                a estar restringidos por falta de liquidez antes de las reformas.</p>
+
+                <h3>🔬 El Proceso de Replicación: Un Viaje Metodológico</h3>
+
+                <p>Replicar este paper fue una aventura de 8 horas que me llevó a través de múltiples métodos econométricos de frontera. No fue solo "descargar datos
+                y correr regresiones" - fue entender profundamente cuatro metodologías diferentes que abordan el mismo problema desde ángulos distintos:</p>
+
+                <div class="methodology-box">
+                    <p><strong>📐 Difference-in-Differences (DID) - El Baseline Clásico</strong></p>
+                    <p>Comparamos la evolución de Texas vs otros estados antes y después de las reformas. La hipótesis clave es "parallel trends": sin la reforma,
+                    Texas hubiera seguido la misma trayectoria que los estados de control. Las regresiones con fixed effects de estado y año capturan esto.</p>
+
+                    <p><strong>🎯 Synthetic Control Method (SCM) - Construyendo un "Texas Sintético"</strong></p>
+                    <p>En lugar de usar todos los estados como controles con pesos iguales, SCM construye un "Texas sintético" como combinación óptima de estados
+                    que mejor replica el comportamiento pre-tratamiento de Texas. Es como crear un gemelo estadístico de Texas a partir de piezas de otros estados.</p>
+
+                    <p><strong>🧬 Matrix Completion with Nuclear Norm Minimization (MC-NNM) - El Método de Frontera</strong></p>
+                    <p>Este es el método más sofisticado del paper. En lugar de asumir parallel trends, MC-NNM asume que la matriz panel (estados × años) tiene
+                    una estructura de rango bajo: hay factores latentes comunes que generan los datos observados. Es como hacer PCA pero para inferencia causal.</p>
+
+                    <p><strong>📊 SCM with Elastic Net (SCM-EN) - Regularización para Mejor Fit</strong></p>
+                    <p>Una variante de SCM que usa elastic net regularization para seleccionar los pesos de los donantes. Combina lo mejor de Lasso (selección de variables)
+                    y Ridge (estabilidad numérica).</p>
+                </div>
+
+                <p>Lo notable es que <strong>los cuatro métodos convergen al mismo resultado</strong>: una caída de ~1.6 pp en LFPR. Esto no es coincidencia - es
+                evidencia robusta de un efecto causal real.</p>
+
+                <h3>✅ Estado de la Replicación: Éxito Casi Total</h3>
+
+                <div class="stats-grid">
+                    <div class="stat-box green">
+                        <div class="stat-label">Figuras Replicadas</div>
+                        <div class="stat-value">19/19</div>
+                        <div class="stat-note">100% completado</div>
+                    </div>
+                    <div class="stat-box blue">
+                        <div class="stat-label">Tablas Replicadas</div>
+                        <div class="stat-value">6/7</div>
+                        <div class="stat-note">86% completado</div>
+                    </div>
+                    <div class="stat-box purple">
+                        <div class="stat-label">Éxito Global</div>
+                        <div class="stat-value">96%</div>
+                        <div class="stat-note">25/26 items</div>
+                    </div>
+                    <div class="stat-box orange">
+                        <div class="stat-label">Tiempo Invertido</div>
+                        <div class="stat-value">~8 hrs</div>
+                        <div class="stat-note">Setup + replicación</div>
+                    </div>
+                </div>
+
+                <p><strong>La única tabla no replicable fue la Table 1</strong>, que requiere datos propietarios del Home Mortgage Disclosure Act (HMDA) no disponibles
+                públicamente en el formato necesario. Todas las demás tablas (2-6) y todas las figuras (1-5 + apéndices) se replicaron exitosamente.</p>
+
+                <h3>🎓 Lo que Esta Replicación Me Enseñó</h3>
+
+                <p>Más allá de confirmar los resultados del paper original, este ejercicio de replicación fue una masterclass en diseño de investigación empírica.
+                Estas son las lecciones más valiosas que me llevo:</p>
+
+                <div class="strength-box">
+                    <p><strong>1. El Poder de los Experimentos Naturales</strong></p>
+                    <p>No siempre necesitas un RCT. Un buen experimento natural - donde la política cambia en un lugar pero no en otros de forma (cuasi)exógena - puede
+                    ser igual de convincente. La clave está en la identificación: ¿por qué cambió la política en Texas en 1997? La respuesta (votación popular después
+                    de décadas de debate) sugiere que el timing no está correlacionado con shocks económicos contemporáneos.</p>
+
+                    <p><strong>2. Robustez a Través de Múltiples Métodos</strong></p>
+                    <p>Cuando DID, SCM, y MC-NNM - métodos con supuestos muy diferentes - apuntan al mismo efecto, la conclusión es mucho más creíble. Un buen paper
+                    no se apoya en un solo método sino que triangula desde múltiples ángulos.</p>
+
+                    <p><strong>3. La Importancia de Tests de Heterogeneidad</strong></p>
+                    <p>El efecto promedio (-1.6 pp) esconde una historia más rica. Ver que el efecto es más fuerte en mujeres (+elasticidad) y minorías (+restricciones
+                    de liquidez previas) no solo confirma el mecanismo teórico sino que sugiere implicaciones de política más matizadas.</p>
+
+                    <p><strong>4. Datos Panel + Fixed Effects = ❤️</strong></p>
+                    <p>La estructura panel (estados × años) es increíblemente poderosa porque permite controlar por toda la heterogeneidad fija entre estados (cultura laboral,
+                    industrias, clima) y tendencias temporales comunes (ciclos económicos nacionales, cambios demográficos). Los FE de dos vías son el caballo de batalla
+                    de la econometría aplicada moderna.</p>
+                </div>
+
+                <h3>💡 Implicaciones para Política Pública</h3>
+
+                <p>Este paper no es solo un ejercicio académico - tiene implicaciones reales para cómo pensamos sobre regulación financiera y mercados laborales:</p>
+
+                <div class="insight-box">
+                    <p><strong>Para Reguladores Financieros:</strong> Facilitar el acceso a crédito con garantía hipotecaria tiene efectos reales sobre el mercado laboral.
+                    No es solo una cuestión de protección al consumidor o estabilidad financiera - también afecta la oferta laboral agregada.</p>
+
+                    <p><strong>Para Policy Makers Laborales:</strong> Los cambios en LFPR no siempre son sobre desempleo o condiciones del mercado laboral. A veces son
+                    sobre acceso a liquidez y restricciones de crédito. Una caída en LFPR puede ser voluntaria (wealth effect) no involuntaria (desánimo).</p>
+
+                    <p><strong>Para Economistas:</strong> El canal de house prices es importante para transmisión de política monetaria. QE y bajas tasas aumentan precios
+                    de vivienda → aumentan home equity → aumentan liquidez disponible → reducen oferta laboral. Este canal debe considerarse al evaluar efectos de política
+                    monetaria expansiva.</p>
+                </div>
+
+                <h3>🚀 Hacia Dónde Vamos Desde Aquí</h3>
+
+                <p>La replicación exitosa es solo el punto de partida. En la sección de <strong>"Profundización del Paper"</strong> propongo 8 extensiones que
+                podrían llevar este análisis más allá:</p>
+
+                <ul>
+                    <li>¿Los efectos persisten después de 2007? (análisis post-crisis financiera)</li>
+                    <li>¿Hay efectos espaciales en estados vecinos a Texas? (spillovers geográficos)</li>
+                    <li>¿El canal de emprendimiento existe pero es dominado por wealth effect?</li>
+                    <li>¿Qué pasa si incluimos confounders como precios del petróleo?</li>
+                </ul>
+
+                <p>Cada una de estas preguntas abre nuevas puertas para investigación. Este es el espíritu de la ciencia acumulativa: tomar un buen hallazgo,
+                replicarlo, y luego construir sobre él.</p>
+
+                <div class="alert alert-info">
+                    <strong>📖 Estructura de este Reporte:</strong> Las siguientes secciones documentan en detalle cada aspecto de la replicación - desde los datos
+                    y su calidad, pasando por los resultados tabla por tabla, hasta un análisis crítico de fortalezas y debilidades metodológicas. También incluyo
+                    reflexiones sobre posibles extensiones y direcciones futuras. ¡Disfruta el viaje! 🚀
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: TRACKER (se carga dinámicamente) -->
+        <div id="tracker" class="tab-content"></div>
+
+        <!-- TAB: DATASETS (se carga dinámicamente) -->
+        <div id="datasets" class="tab-content"></div>
+
+        <!-- TAB: EDA (se carga dinámicamente) -->
+        <div id="eda" class="tab-content"></div>
+
+        <!-- TAB: MAPAS (se carga dinámicamente) -->
+        <div id="mapas" class="tab-content"></div>
+
+        <!-- TAB: RESULTADOS (se carga dinámicamente) -->
+        <div id="resultados" class="tab-content"></div>
+
+        <!-- TAB: ANALISIS (se carga dinámicamente) -->
+        <div id="analisis" class="tab-content"></div>
+
+        <!-- TAB: EXTENSIONES (se carga dinámicamente) -->
+        <div id="extensiones" class="tab-content"></div>
+
+        <!-- TAB: METODOLOGIA (se carga dinámicamente) -->
+        <div id="metodologia" class="tab-content"></div>
+
+        <!-- FOOTER -->
+        <footer>
+            <p>📊 Reporte de Replicación Interactivo</p>
+            <p>🔬 Kumar & Liang (2024) - Replication Games</p>
+            <p>Samuel Suesca Rios | Maestría en Economía | Octubre 2025</p>
+            <p style="font-size: 0.85em; margin-top: 10px;">
+                Generado con <a href="https://plotly.com/" target="_blank" style="color: white;">Plotly</a> y
+                <a href="https://d3js.org/" target="_blank" style="color: white;">D3.js</a>
+            </p>
+        </footer>
+    </div>
+</body>
+</html>

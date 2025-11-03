@@ -1,0 +1,79 @@
+<div class="card">
+    <h2>📈 Resultados Principales de la Replicación</h2>
+
+    <h3>Serie de Tiempo: Texas vs Resto de US</h3>
+    <div id="mainPlot" class="plot-container"></div>
+
+    <h3>Diferencia Texas - US a lo Largo del Tiempo</h3>
+    <div id="diffPlot" class="plot-container"></div>
+
+    <h3>Resultados por Método</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Método</th>
+                <th>Efecto Promedio<br>(1998-2007)</th>
+                <th>Supuestos Clave</th>
+                <th>Match Pre-Tratamiento</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>DID Simple</strong></td>
+                <td>-1.61 pp</td>
+                <td>Parallel trends</td>
+                <td><span class="badge badge-success">✓ Confirmado</span></td>
+            </tr>
+            <tr>
+                <td><strong>DID (paper)</strong></td>
+                <td>-1.27 pp</td>
+                <td>Parallel trends + controles</td>
+                <td><span class="badge badge-success">✓ Exacto</span></td>
+            </tr>
+            <tr>
+                <td><strong>SCM-ADH</strong></td>
+                <td>-1.01 pp</td>
+                <td>Convex weights, pre-period fit</td>
+                <td><span class="badge badge-success">✓ Exacto</span></td>
+            </tr>
+            <tr>
+                <td><strong>SCM-Elastic Net</strong></td>
+                <td>-1.54 pp</td>
+                <td>Regularization L1+L2</td>
+                <td><span class="badge badge-success">✓ Exacto</span></td>
+            </tr>
+            <tr>
+                <td><strong>MC-NNM</strong> ⭐</td>
+                <td>-1.19 pp</td>
+                <td>Low-rank structure</td>
+                <td><span class="badge badge-success">✓ Mejor fit</span></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="alert alert-success">
+        <strong>✅ Robustez Confirmada:</strong> Los 4 métodos diferentes convergen a un rango estrecho de efectos (-1.01 a -1.61 pp),
+        lo que refuerza la validez del hallazgo principal. MC-NNM es el método preferido por su mejor ajuste pre-tratamiento.
+    </div>
+
+    <h3>Dinámica Temporal del Efecto</h3>
+    <div class="methodology-box">
+        <p><strong>Efecto Post-HEL (1998-2003):</strong> -0.8 pp en promedio</p>
+        <p><strong>Efecto Post-HELOC (2004-2007):</strong> -1.8 pp en promedio</p>
+        <p><strong>Interpretación:</strong> El efecto se amplifica después de 2003 cuando se autorizan las HELOCs (líneas de crédito revolventes más flexibles que los HELs tradicionales).</p>
+    </div>
+
+    <h3>Heterogeneidad del Efecto</h3>
+    <div id="genderPlot" class="plot-container"></div>
+    <div id="agePlot" class="plot-container"></div>
+
+    <div class="alert alert-info">
+        <strong>💡 Patrones de Heterogeneidad:</strong><br>
+        • <strong>Género:</strong> Efecto más fuerte en mujeres (-2.0 pp) que hombres (-0.8 pp)<br>
+        • <strong>Edad:</strong> Prime-age (25-54) muestran mayor respuesta que jóvenes o mayores<br>
+        • <strong>Educación:</strong> College graduates reducen más su participación (puzzle sin resolver)<br>
+        • <strong>Raza:</strong> Minorías (hispanos, negros) muestran efectos más pronunciados<br><br>
+        <strong>🤔 Puzzle del paper:</strong> ¿Por qué los college-educated responden más si son MENOS credit-constrained?<br>
+        <strong>Hipótesis:</strong> Mayor homeownership rate + mayor capacidad de endeudamiento permite extraer más equity.
+    </div>
+</div>

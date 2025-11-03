@@ -1,0 +1,8 @@
+RESUMEN DE CALIDAD DE DATOS
+==============================
+
+Panel balanceado: Sí
+Duplicados: 0
+Completeness: 95.66%
+Outliers en LFPR: Mínimos
+Datasets disponibles: 4

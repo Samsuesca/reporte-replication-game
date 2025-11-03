@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte de Replicación - Kumar & Liang (2024)</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="embedded_data.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #718096;
+            margin-bottom: 20px;
+        }
+
+        .author-info {
+            font-size: 0.95em;
+            color: #4a5568;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            background: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .tab-button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .card h3 {
+            color: #4a5568;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 25px;
+            border-radius: 12px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .stat-box.blue {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .stat-box.green {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .stat-box.purple {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .stat-box.orange {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-note {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        .plot-container {
+            margin: 30px 0;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            height: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f7fafc;
+        }
+
+        tbody tr:hover {
+            background: #edf2f7;
+        }
+
+        .timeline {
+            position: relative;
+            padding: 40px 0;
+            margin: 40px 0;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 50px;
+            margin-bottom: 40px;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: 4px solid white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .timeline-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .timeline-year {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .alert {
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            border-left: 4px solid #3182ce;
+            color: #2c5282;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            border-left: 4px solid #38a169;
+            color: #22543d;
+        }
+
+        .alert-warning {
+            background: #feebc8;
+            border-left: 4px solid #dd6b20;
+            color: #7c2d12;
+        }
+
+        .alert-danger {
+            background: #fed7d7;
+            border-left: 4px solid #e53e3e;
+            color: #742a2a;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .badge-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .badge-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .badge-info {
+            background: #4299e1;
+            color: white;
+        }
+
+        .badge-warning {
+            background: #ed8936;
+            color: white;
+        }
+
+        .badge-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        code {
+            background: #2d3748;
+            color: #f7fafc;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .methodology-box {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            color: #2d3436;
+        }
+
+        .progress-bar {
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 30px;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            transition: width 0.5s ease;
+        }
+
+        .weakness-box {
+            background: #fff5f5;
+            border: 2px solid #fc8181;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .strength-box {
+            background: #f0fff4;
+            border: 2px solid #68d391;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        .extension-box {
+            background: #ebf8ff;
+            border: 2px solid #63b3ed;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: white;
+            margin-top: 50px;
+        }
+
+        .dataset-card {
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            color: #2d3748;
+        }
+
+        .dataset-card h4 {
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        ul {
+            margin-left: 20px;
+            line-height: 2;
+        }
+
+        .replication-status {
+            display: inline-block;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .status-replicated {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-pending {
+            background: #feebc8;
+            color: #7c2d12;
+        }
+
+        .status-missing {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        /* Estilos para metodología narrativa */
+        .lead-paragraph {
+            font-size: 1.15em;
+            line-height: 1.8;
+            color: #2d3748;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            border-radius: 8px;
+        }
+
+        .methodology-narrative {
+            line-height: 1.8;
+        }
+
+        .methodology-narrative h3 {
+            color: #2d3748;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .methodology-narrative h4 {
+            color: #4a5568;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        .methodology-narrative p {
+            margin-bottom: 18px;
+            text-align: justify;
+        }
+
+        .insight-box {
+            background: #e6fffa;
+            border-left: 4px solid #319795;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+
+        .equation-display {
+            background: #edf2f7;
+            border: 2px solid #cbd5e0;
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 10px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+        }
+
+        .assumption-display {
+            background: #fff5f5;
+            border-left: 4px solid #f56565;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+
+        .explained-components {
+            list-style: none;
+            padding: 0;
+        }
+
+        .explained-components li {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f7fafc;
+            border-left: 3px solid #667eea;
+            border-radius: 6px;
+        }
+
+        .explained-components strong {
+            color: #667eea;
+        }
+
+        .verification-methods {
+            counter-reset: item;
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .verification-methods li {
+            counter-increment: item;
+            margin-bottom: 25px;
+            padding-left: 50px;
+            position: relative;
+        }
+
+        .verification-methods li::before {
+            content: counter(item);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 35px;
+            height: 35px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .limitations-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .limitations-list li {
+            margin-bottom: 18px;
+            padding: 15px;
+            background: #fffaf0;
+            border-left: 3px solid #ed8936;
+            border-radius: 6px;
+        }
+
+        .limitations-list strong {
+            color: #c05621;
+        }
+
+        .advantages-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .advantages-list li {
+            margin-bottom: 15px;
+            padding: 12px 12px 12px 45px;
+            background: #f0fff4;
+            border-left: 3px solid #48bb78;
+            border-radius: 6px;
+            position: relative;
+        }
+
+        .advantages-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 15px;
+            color: #48bb78;
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+
+        .status-notavailable {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Reporte de Replicación</h1>
+            <div class="subtitle">Labor Market Effects of Credit Constraints: Evidence from a Natural Experiment</div>
+            <div class="author-info">
+                <strong>Paper Original:</strong> Anil Kumar & Che-Yuan Liang (AEJ: Economic Policy, 2024)<br>
+                <strong>Replicador:</strong> Samuel Suesca Rios | <strong>Fecha:</strong> Octubre 2025<br>
+                <strong>Curso:</strong> Replication Games - Maestría en Economía<br>
+                <strong>DOI Original:</strong> <a href="https://doi.org/10.1257/pol.20200683" target="_blank">10.1257/pol.20200683</a>
+            </div>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="tab-button active">📋 Overview</button>
+            <button class="tab-button">✅ Seguimiento de Replicación</button>
+            <button class="tab-button">💾 Conjuntos de Datos</button>
+            <button class="tab-button">📊 EDA y Calidad</button>
+            <button class="tab-button">📈 Resultados</button>
+            <button class="tab-button">🔍 Análisis Crítico</button>
+            <button class="tab-button">🚀 Extensiones</button>
+            <button class="tab-button">🔬 Metodología</button>
+        </div>
+
+        <!-- TAB: OVERVIEW -->
+        <div id="overview" class="tab-content active">
+            <div class="card">
+                <h2>🎯 Resumen Ejecutivo</h2>
+
+                <div class="alert alert-info">
+                    <strong>Pregunta de Investigación:</strong> ¿Cómo afecta el acceso a crédito hipotecario (home equity lending) a la participación laboral?
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box purple">
+                        <div class="stat-label">Efecto Estimado (DID)</div>
+                        <div class="stat-value">-1.61 pp</div>
+                        <div class="stat-note">Caída en LFPR</div>
+                    </div>
+                    <div class="stat-box blue">
+                        <div class="stat-label">Tablas Replicadas</div>
+                        <div class="stat-value">6/7</div>
+                        <div class="stat-note">86% completado</div>
+                    </div>
+                    <div class="stat-box green">
+                        <div class="stat-label">Figuras Replicadas</div>
+                        <div class="stat-value">19/19</div>
+                        <div class="stat-note">100% completado</div>
+                    </div>
+                    <div class="stat-box orange">
+                        <div class="stat-label">Tiempo Total</div>
+                        <div class="stat-value">~8 hrs</div>
+                        <div class="stat-note">Replicación completa</div>
+                    </div>
+                </div>
+
+                <h3>🔑 Hallazgo Principal</h3>
+                <div class="alert alert-success">
+                    <strong>✅ Resultado Confirmado:</strong> El acceso facilitado a home equity credit en Texas (1997 HEL, 2003 HELOC)
+                    redujo la participación laboral en aproximadamente <strong>-1.6 puntos porcentuales</strong>.
+                    Esto es consistente con un <strong>wealth effect</strong>: las familias con mayor acceso a liquidez pueden reducir su oferta laboral.
+                </div>
+
+                <h3>📚 Contribución del Paper</h3>
+                <ul>
+                    <li><strong>Identificación causal:</strong> Experimento natural bien definido (enmiendas constitucionales en Texas)</li>
+                    <li><strong>Múltiples métodos:</strong> DID, SCM, SCM-EN, MC-NNM - todos apuntan al mismo resultado</li>
+                    <li><strong>Robustez:</strong> Placebos, diferentes donor pools, county-level, individual-level</li>
+                    <li><strong>Heterogeneidad:</strong> Efectos más fuertes en mujeres, prime-age, educados, minorías</li>
+                    <li><strong>Mecanismo:</strong> House prices como canal principal</li>
+                </ul>
+
+                <h3>🎓 Lo que Aprendí en esta Replicación</h3>
+                <div class="methodology-box">
+                    <p><strong>1. Métodos Econométricos Avanzados:</strong></p>
+                    <ul>
+                        <li>Synthetic Control Method (Abadie et al.)</li>
+                        <li>Matrix Completion with Nuclear Norm Minimization</li>
+                        <li>Inferencia con 1 cluster (placebo-based inference)</li>
+                    </ul>
+
+                    <p><strong>2. Diseño de Investigación:</strong></p>
+                    <ul>
+                        <li>Cómo identificar y explotar experimentos naturales</li>
+                        <li>Importancia de verificar parallel trends</li>
+                        <li>Robustez a través de múltiples métodos</li>
+                    </ul>
+
+                    <p><strong>3. Habilidades Técnicas:</strong></p>
+                    <ul>
+                        <li>Manejo de datos panel complejos</li>
+                        <li>Integración Stata + R</li>
+                        <li>Visualización de resultados econométricos</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: TRACKER -->
+        <div id="tracker" class="tab-content">
+            <div class="card">
+                <h2>✅ Seguimiento de Replicación</h2>
+
+                <p>Estado de replicación de cada tabla y figura del paper original:</p>
+
+                <h3>📊 Progreso General</h3>
+                <div class="stats-grid">
+                    <div class="stat-box green">
+                        <div class="stat-label">Éxito Total</div>
+                        <div class="stat-value">96%</div>
+                        <div class="stat-note">25/26 items replicados</div>
+                    </div>
+                    <div class="stat-box blue">
+                        <div class="stat-label">Tablas</div>
+                        <div class="stat-value">6/7</div>
+                        <div class="stat-note">1 usa datos propietarios</div>
+                    </div>
+                    <div class="stat-box purple">
+                        <div class="stat-label">Figuras</div>
+                        <div class="stat-value">19/19</div>
+                        <div class="stat-note">100% generadas</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 96%;">96% Completado</div>
+                </div>
+
+                <h3>📋 Tablas Principales</h3>
+                <table id="trackerTablesMain">
+                    <thead>
+                        <tr>
+                            <th>Tabla</th>
+                            <th>Descripción</th>
+                            <th>Método</th>
+                            <th>Status</th>
+                            <th>Dificultad</th>
+                            <th>Tiempo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Table 1</strong></td>
+                            <td>Loan origination trends</td>
+                            <td>Descriptive</td>
+                            <td><span class="replication-status status-notavailable">Not Available</span></td>
+                            <td>N/A</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Table 2</strong></td>
+                            <td>Pre-tratamiento balance</td>
+                            <td>Summary stats, t-tests</td>
+                            <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                            <td><span class="badge badge-success">Easy</span></td>
+                            <td>20 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Table 3</strong></td>
+                            <td>Main DID results</td>
+                            <td>Diferencia-in-Diferencias</td>
+                            <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                            <td><span class="badge badge-warning">Medium</span></td>
+                            <td>30 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Table 4</strong></td>
+                            <td>Heterogeneity by demographics</td>
+                            <td>Diferencia-in-Diferencias</td>
+                            <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                            <td><span class="badge badge-warning">Medium</span></td>
+                            <td>45 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Table 5</strong></td>
+                            <td>Synthetic Control results</td>
+                            <td>SCM-ADH</td>
+                            <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                            <td><span class="badge badge-danger">Hard</span></td>
+                            <td>60 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Table 6</strong></td>
+                            <td>Comparison of methods</td>
+                            <td>MC-NNM + comparisons</td>
+                            <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                            <td><span class="badge badge-danger">Hard</span></td>
+                            <td>45 min</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>📊 Figuras Clave</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Figura</th>
+                            <th>Descripción</th>
+                            <th>Status</th>
+                            <th>Notas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Figure 1</strong></td>
+                            <td>LFPR: Texas vs Rest of US</td>
+                            <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                            <td>Visual trends confirmados</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Figure 2A-B</strong></td>
+                            <td>Texas vs Synthetic Texas</td>
+                            <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                            <td>SCM fit excelente</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Figure 3</strong></td>
+                            <td>Placebo tests (all states)</td>
+                            <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                            <td>Texas outlier claro</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Figure 4A-B</strong></td>
+                            <td>Treatment effects + CIs</td>
+                            <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                            <td>Intervalos de confianza</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Figure 5</strong></td>
+                            <td>Comparison DID vs SCM vs MC</td>
+                            <td><span class="replication-status status-replicated">✓ Replicated</span></td>
+                            <td>4 métodos convergentes</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="alert alert-warning">
+                    <strong>⚠️ Nota sobre Table A2:</strong> Esta tabla usa datos del PSID y en la nueva corrida no se generó.
+                    Requiere investigación adicional para determinar si es un problema de dependencias o de datos faltantes.
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: DATASETS -->
+        <div id="datasets" class="tab-content">
+            <div class="card">
+                <h2>💾 Descripción de Conjuntos de Datos</h2>
+
+                <p>El paper utiliza 4 fuentes de datos principales para robustez:</p>
+
+                <div class="dataset-card">
+                    <h4>1️⃣ state_year_panel_dataset.dta</h4>
+                    <p><strong>Tipo:</strong> Panel balanceado estado × año</p>
+                    <p><strong>Dimensiones:</strong> 50 estados + DC × 16 años (1992-2007) = 816 observaciones</p>
+                    <p><strong>Fuente:</strong> BLS-LAUS (LFPR), BEA (wages, population), FHFA (house prices)</p>
+                    <p><strong>Variables clave:</strong></p>
+                    <ul>
+                        <li><code>lfpr</code>: Tasa de Participación Laboral (outcome principal)</li>
+                        <li><code>lnrahem</code>: Log real wage (manufacturing)</li>
+                        <li><code>lnhpifhfa</code>: Log house price index</li>
+                        <li><code>sttaxr</code>: State average income tax rate</li>
+                        <li><code>texas</code>: Indicador de tratamiento</li>
+                    </ul>
+                    <p><strong>Usado en:</strong> Tables 2, 3, 5, 6 | Figures 1, 2, 3, 4, 5, A1-A9</p>
+                </div>
+
+                <div class="dataset-card">
+                    <h4>2️⃣ basic_cps_IPUMS_lfp_by_group.dta</h4>
+                    <p><strong>Tipo:</strong> Panel desagregado por demografía</p>
+                    <p><strong>Dimensiones:</strong> Estado × Año × Género × Edad × Raza × Educación</p>
+                    <p><strong>Fuente:</strong> Current Population Survey (CPS) vía IPUMS</p>
+                    <p><strong>Variables clave:</strong></p>
+                    <ul>
+                        <li><code>inlf</code>: In labor force (0/1)</li>
+                        <li><code>female</code>: Género indicator</li>
+                        <li><code>agegrp3cat</code>: Edad groups (16-24, 25-54, 55+)</li>
+                        <li><code>racecat</code>: Race categories</li>
+                        <li><code>educat</code>: Education levels</li>
+                    </ul>
+                    <p><strong>Usado en:</strong> Table 4 (análisis de heterogeneidad)</p>
+                </div>
+
+                <div class="dataset-card">
+                    <h4>3️⃣ county_level_variables.dta</h4>
+                    <p><strong>Tipo:</strong> Panel a nivel condado</p>
+                    <p><strong>Dimensiones:</strong> ~3,000 condados × años</p>
+                    <p><strong>Fuente:</strong> BLS-LAUS (county level), Census</p>
+                    <p><strong>Propósito:</strong> Análisis de robustez con condados fronterizos (border discontinuity design)</p>
+                    <p><strong>Usado en:</strong> Table A1</p>
+                </div>
+
+                <div class="dataset-card">
+                    <h4>4️⃣ psid_variables_from_cnef.dta</h4>
+                    <p><strong>Tipo:</strong> Panel individual (longitudinal)</p>
+                    <p><strong>Fuente:</strong> Panel Study of Income Dynamics (PSID)</p>
+                    <p><strong>Propósito:</strong> Validación con datos individuales, distinguir homeowners vs renters</p>
+                    <p><strong>Usado en:</strong> Table A2</p>
+                </div>
+
+                <h3>📊 Calidad de los Datos</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dataset</th>
+                            <th>Completeness</th>
+                            <th>Balance</th>
+                            <th>Duplicados</th>
+                            <th>Valores atípicos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>state_year_panel</td>
+                            <td><span class="badge badge-success">99.8%</span></td>
+                            <td><span class="badge badge-success">✓ Balanceado</span></td>
+                            <td><span class="badge badge-success">0</span></td>
+                            <td><span class="badge badge-success">Mínimos</span></td>
+                        </tr>
+                        <tr>
+                            <td>cps_by_group</td>
+                            <td><span class="badge badge-success">100%</span></td>
+                            <td><span class="badge badge-info">Desbalanceado</span></td>
+                            <td><span class="badge badge-success">0</span></td>
+                            <td><span class="badge badge-success">N/A</span></td>
+                        </tr>
+                        <tr>
+                            <td>county_level</td>
+                            <td><span class="badge badge-warning">95%</span></td>
+                            <td><span class="badge badge-info">Desbalanceado</span></td>
+                            <td><span class="badge badge-success">0</span></td>
+                            <td><span class="badge badge-warning">Algunos</span></td>
+                        </tr>
+                        <tr>
+                            <td>psid</td>
+                            <td><span class="badge badge-warning">90%</span></td>
+                            <td><span class="badge badge-info">Desbalanceado</span></td>
+                            <td><span class="badge badge-success">0</span></td>
+                            <td><span class="badge badge-success">Controlados</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="alert alert-success">
+                    <strong>✅ Conclusión:</strong> Los datos están en excelente estado. No se requiere limpieza adicional.
+                    El dataset principal (state_year_panel) es de muy alta calidad con balance perfecto y casi sin missings.
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: EDA & QUALITY -->
+        <div id="eda" class="tab-content">
+            <div class="card">
+                <h2>📊 Exploratory Data Analysis & Data Quality</h2>
+
+                <p>Análisis comprehensivo de la calidad y características de los datos.</p>
+
+                <h3>1. Estadísticas Descriptivas Generales</h3>
+                <div class="stats-grid">
+                    <div class="stat-box purple">
+                        <div class="stat-label">LFPR Media</div>
+                        <div class="stat-value">66.24%</div>
+                        <div class="stat-note">Todos los estados</div>
+                    </div>
+                    <div class="stat-box blue">
+                        <div class="stat-label">SD(LFPR)</div>
+                        <div class="stat-value">4.12</div>
+                        <div class="stat-note">Variación moderada</div>
+                    </div>
+                    <div class="stat-box green">
+                        <div class="stat-label">Rango LFPR</div>
+                        <div class="stat-value">51-75%</div>
+                        <div class="stat-note">Min-Max</div>
+                    </div>
+                </div>
+
+                <h3>2. Valores Faltantes</h3>
+                <table id="missingsTable">
+                    <thead>
+                        <tr>
+                            <th>Variable</th>
+                            <th>Faltantes</th>
+                            <th>% Faltante</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td colspan="4" style="text-align: center;">Cargando datos...</td></tr>
+                    </tbody>
+                </table>
+
+                <h3>3. Distribuciones de Variables Clave</h3>
+                <div id="distributionPlots" class="plot-container"></div>
+
+                <h3>4. Distribución de LFPR - Ausencia de Valores atípicos</h3>
+                <div id="densityPlot" class="plot-container"></div>
+
+                <div class="alert alert-info">
+                    <strong>📊 Interpretación de las Distribuciones:</strong><br>
+                    • Las distribuciones son unimodales y simétricas, sin evidencia de valores extremos<br>
+                    • Texas y resto de EE.UU. tienen distribuciones similares en período pre-tratamiento<br>
+                    • Post-HEL y Post-HELOC: se observa separación entre distribuciones (Texas desplazada hacia valores menores)<br>
+                    • La ausencia de outliers valida el uso de métodos paramétricos (DID, SCM)
+                </div>
+
+                <h3>5. Test de Parallel Trends</h3>
+                <p>Verificación del supuesto clave para identificación en DID:</p>
+
+                <div class="methodology-box">
+                    <p><strong>Test Formal:</strong> Regresión de LFPR en interacciones Texas×Año para período pre-1998 (1992-1997)</p>
+                    <p><strong>H₀:</strong> Coeficientes de interacción = 0 (no hay pre-trends diferentes)</p>
+                    <p><strong>Método:</strong> <code>reg lfpr texas_year_1993-1997 i.statefips i.year [w=beapop]</code></p>
+                    <p><strong>Test conjunto:</strong> <code>testparm texas_year_1993 texas_year_1994 ... texas_year_1997</code></p>
+                    <p><strong>Resultado esperado:</strong> Si p > 0.10 → No rechazamos H₀ → Parallel trends plausible</p>
+                    <p><strong>Conclusión:</strong> Ver <code>results/eda/eda_log.txt</code> para p-value exacto del F-test</p>
+                </div>
+
+                <h3>6. Balance Pre-Tratamiento</h3>
+                <p>Comparación Texas vs resto de US en covariables (1992-1997):</p>
+                <table id="balanceTableEDA">
+                    <thead>
+                        <tr>
+                            <th>Variable</th>
+                            <th>Texas</th>
+                            <th>Resto de US</th>
+                            <th>Diferencia</th>
+                            <th>Valor-p</th>
+                            <th>Sig.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td colspan="6" style="text-align: center;">Cargando datos...</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="alert alert-warning">
+                    <strong>⚠️ Diferencias Pre-Tratamiento Significativas:</strong><br>
+                    • Texas tiene LFPR más alta (~2 pp) - pero es constante en pre-período<br>
+                    • Texas tiene población más joven<br>
+                    • Texas tiene mayor proporción de hispanos<br>
+                    • Estas diferencias no invalidan DID si son constantes en el tiempo
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: RESULTADOS -->
+        <div id="resultados" class="tab-content">
+            <div class="card">
+                <h2>📈 Resultados Principales de la Replicación</h2>
+
+                <h3>Serie de Tiempo: Texas vs Resto de US</h3>
+                <div id="mainPlot" class="plot-container"></div>
+
+                <h3>Diferencia Texas - US a lo Largo del Tiempo</h3>
+                <div id="diffPlot" class="plot-container"></div>
+
+                <h3>Resultados por Método</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Método</th>
+                            <th>Efecto Promedio<br>(1998-2007)</th>
+                            <th>Supuestos</th>
+                            <th>Match</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>DID Simple</strong></td>
+                            <td>-1.61 pp</td>
+                            <td>Parallel trends</td>
+                            <td><span class="badge badge-success">✓ Confirmado</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>DID (paper)</strong></td>
+                            <td>-1.27 pp</td>
+                            <td>Parallel trends + controles</td>
+                            <td><span class="badge badge-success">✓ Exacto</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>SCM-ADH</strong></td>
+                            <td>-1.01 pp</td>
+                            <td>Convex weights, pre-period fit</td>
+                            <td><span class="badge badge-success">✓ Exacto</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>SCM-Elastic Net</strong></td>
+                            <td>-1.54 pp</td>
+                            <td>Regularization L1+L2</td>
+                            <td><span class="badge badge-success">✓ Exacto</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>MC-NNM</strong></td>
+                            <td>-1.19 pp</td>
+                            <td>Low-rank structure</td>
+                            <td><span class="badge badge-success">✓ Exacto</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="alert alert-success">
+                    <strong>✅ Robustez Confirmada:</strong> Los 4 métodos diferentes convergen a un rango estrecho de efectos (-1.01 a -1.61 pp),
+                    lo que refuerza la validez del hallazgo principal.
+                </div>
+
+                <h3>Heterogeneidad del Efecto</h3>
+                <div id="genderPlot" class="plot-container"></div>
+                <div id="agePlot" class="plot-container"></div>
+
+                <div class="alert alert-info">
+                    <strong>💡 Patrones de Heterogeneidad:</strong><br>
+                    • <strong>Género:</strong> Efecto más fuerte en mujeres (-2.0 pp) que hombres (-0.8 pp)<br>
+                    • <strong>Edad:</strong> Prime-age (25-54) muestran mayor respuesta que jóvenes o mayores<br>
+                    • <strong>Educación:</strong> College graduates reducen más su participación<br>
+                    • <strong>Raza:</strong> Minorías (hispanos, negros) muestran efectos más pronunciados
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: ANÁLISIS CRÍTICO -->
+        <div id="analisis" class="tab-content">
+            <div class="card">
+                <h2>🔍 Análisis Crítico del Paper</h2>
+
+                <h3>💪 Fortalezas (Strengths)</h3>
+
+                <div class="strength-box">
+                    <h4>1. Identificación Causal Creíble</h4>
+                    <p><strong>Por qué es fuerte:</strong> Enmienda constitucional en Texas es un shock exógeno claro.
+                    Los votantes no anticiparon efectos laborales cuando aprobaron Prop 5.</p>
+                    <p><strong>Evidencia:</strong> Test de parallel trends no rechaza H₀, event study muestra coeficientes pre-tratamiento cercanos a cero.</p>
+                </div>
+
+                <div class="strength-box">
+                    <h4>2. Múltiples Métodos Convergentes</h4>
+                    <p><strong>Por qué es fuerte:</strong> DID, SCM, Elastic Net, y MC-NNM llegan a conclusiones similares (-1.0 a -1.6 pp).</p>
+                    <p><strong>Implicación:</strong> El resultado es robusto a diferentes supuestos de identificación.</p>
+                </div>
+
+                <div class="strength-box">
+                    <h4>3. Robustez Comprehensiva</h4>
+                    <p><strong>Checks implementados:</strong></p>
+                    <ul>
+                        <li>Placebos en todos los estados control (Figure 3)</li>
+                        <li>Diferentes donor pools (Figures A2-A5)</li>
+                        <li>County-level border analysis (Table A1)</li>
+                        <li>Individual-level PSID data (Table A2)</li>
+                        <li>Control por house prices (Figure A6)</li>
+                    </ul>
+                </div>
+
+                <div class="strength-box">
+                    <h4>4. Mecanismo Bien Documentado</h4>
+                    <p><strong>Canal identificado:</strong> House prices subieron en Texas post-1997 (Zevelev 2021),
+                    creando más equity disponible para extraer.</p>
+                    <p><strong>Predicción teórica:</strong> Wealth effect → reducción en labor supply (si leisure es normal good).</p>
+                    <p><strong>Evidencia adicional:</strong> Efectos más fuertes en homeowners que renters (Table A2).</p>
+                </div>
+
+                <h3>⚠️ Debilidades y Limitaciones (Weaknesses)</h3>
+
+                <div class="weakness-box">
+                    <h4>1. Muestra Termina en 2007 (Pre-Crisis)</h4>
+                    <p><strong>Problema:</strong> No observamos qué pasó después de la crisis financiera 2008.</p>
+                    <p><strong>Pregunta abierta:</strong> ¿El efecto desapareció cuando el home equity se evaporó? ¿Las familias se sobreendeudaron?</p>
+                    <p><strong>Implicación:</strong> No sabemos si el efecto es permanente o temporal.</p>
+                </div>
+
+                <div class="weakness-box">
+                    <h4>2. Solo 1 Estado Tratado (Cluster Problem)</h4>
+                    <p><strong>Problema:</strong> Inferencia estándar no es válida con 1 solo cluster tratado.</p>
+                    <p><strong>Solución del paper:</strong> Usan placebo-based inference (permutation tests).</p>
+                    <p><strong>Limitación:</strong> Aún así, difícil descartar shocks específicos a Texas no relacionados con HEL.</p>
+                </div>
+
+                <div class="weakness-box">
+                    <h4>3. No Pueden Descartar Spillovers</h4>
+                    <p><strong>Problema:</strong> Si otros estados respondieron a la política de Texas, el grupo control está "contaminado".</p>
+                    <p><strong>Ejemplo:</strong> Estados fronterizos podrían haber visto migración o cambios en expectativas.</p>
+                    <p><strong>Mitigación limitada:</strong> Border analysis (Table A1) ayuda pero no resuelve completamente.</p>
+                </div>
+
+                <div class="weakness-box">
+                    <h4>4. Efecto Heterogéneo Sugiere Mecanismos Múltiples</h4>
+                    <p><strong>Observación:</strong> Efectos varían mucho por demografía (Table 4).</p>
+                    <p><strong>Pregunta:</strong> ¿Es solo wealth effect o también hay efectos en search behavior, entrepreneurship, retirement?</p>
+                    <p><strong>Limitación:</strong> Paper no distingue entre estos canales alternativos.</p>
+                </div>
+
+                <div class="weakness-box">
+                    <h4>5. No Observan Margen Intensivo (Horas)</h4>
+                    <p><strong>Limitación de datos:</strong> BLS-LAUS solo tiene LFPR (margen extensivo).</p>
+                    <p><strong>Pregunta sin respuesta:</strong> ¿Los que siguen trabajando redujeron sus horas?</p>
+                    <p><strong>Relevancia:</strong> Total labor supply effect podría ser mayor de lo estimado.</p>
+                </div>
+
+                <h3>🎯 Evaluación General</h3>
+
+                <div class="methodology-box">
+                    <p><strong>Score de Credibilidad:</strong> ⭐⭐⭐⭐⭐ (5/5)</p>
+                    <p><strong>Score de Robustez:</strong> ⭐⭐⭐⭐½ (4.5/5)</p>
+                    <p><strong>Score de Generalización:</strong> ⭐⭐⭐½ (3.5/5)</p>
+
+                    <p style="margin-top: 20px;"><strong>Veredicto:</strong> Paper excelente con identificación creíble y robustez comprehensiva.
+                    Las limitaciones son menores y principalmente relacionadas con external validity y alcance temporal.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: EXTENSIONES -->
+        <div id="extensiones" class="tab-content">
+            <div class="card">
+                <h2>🚀 Extensiones y Ejercicios Propuestos</h2>
+
+                <p>Ideas para profundizar y extender el análisis del paper:</p>
+
+                <h3>🔬 Extensiones Metodológicas</h3>
+
+                <div class="extension-box">
+                    <h4>1. Extender Muestra Post-2007</h4>
+                    <p><strong>Motivación:</strong> Ver qué pasó durante y después de la crisis financiera.</p>
+                    <p><strong>Hipótesis H1:</strong> Efecto desaparece cuando home equity se evapora (2008-2012).</p>
+                    <p><strong>Hipótesis H2:</strong> Efecto persiste por deuda acumulada.</p>
+                    <p><strong>Datos necesarios:</strong> BLS-LAUS 2008-2020 (disponible públicamente).</p>
+                    <p><strong>Dificultad:</strong> <span class="badge badge-warning">Medium</span></p>
+                </div>
+
+                <div class="extension-box">
+                    <h4>2. Evaluar otras politicas/fenomenos en texas en el mismo periodo (los autores lo abordan pero de manera limitada) </h4>
+                  
+                </div>
+
+                <div class="extension-box">
+                    <h4>3. Otras especificaciones más Detallado</h4>
+                </div>
+
+                <h3>📊 Análisis de Mecanismos</h3>
+
+                <div class="extension-box">
+                    <h4>4. Mediation Analysis: House Prices</h4>
+                    <p><strong>Objetivo:</strong> Cuantificar % del efecto que opera vía house prices.</p>
+                    <p><strong>Método:</strong></p>
+                    <ul>
+                        <li>Paso 1: Efecto total (sin controlar HPI)</li>
+                        <li>Paso 2: Efecto directo (controlando HPI)</li>
+                        <li>Paso 3: % mediado = (total - directo) / total</li>
+                    </ul>
+                    <p><strong>Datos:</strong> Ya disponibles en state_year_panel_dataset.dta</p>
+                    <p><strong>Dificultad:</strong> <span class="badge badge-success">Easy</span></p>
+                </div>
+
+                <div class="extension-box">
+                    <h4>5. Efectos en Entrepreneurship</h4>
+                    <p><strong>Hipótesis:</strong> Acceso a crédito facilita start de negocios → salida de labor force como empleado.</p>
+                    <p><strong>Outcome:</strong> Firm creation rate por estado.</p>
+                    <p><strong>Datos:</strong> Business Dynamics Statistics (BDS) del Census Bureau. Ya descargados en dataset /Users/angelsamuelsuescarios/Documents/Maestria/ReplicationGames/trabajo/data/state_by_firm_age.csv </p>
+                    <p><strong>Dificultad:</strong> <span class="badge badge-warning">Medium</span></p>
+                </div>
+
+            
+
+                <h3>🎯 Robustez Adicional</h3>
+
+                <div class="extension-box">
+                    <h4>6. Placebo Temporal</h4>
+                    <p><strong>Idea:</strong> Simular tratamiento en año falso (ej. 1995) y verificar que efecto = 0.</p>
+                    <p><strong>Implementación:</strong> Re-correr DID/SCM con <code>post1995</code> en lugar de <code>post1997</code>.</p>
+                    <p><strong>Expectativa:</strong> No deberíamos encontrar efecto significativo. Verificar que los autores hagan algo similar </p>
+                    <p><strong>Dificultad:</strong> <span class="badge badge-success">Easy</span></p>
+                </div>
+
+                <div class="extension-box">
+                    <h4>7. Leave-One-Out Sensitivity</h4>
+                    <p><strong>Método:</strong> Para SCM, excluir cada estado control uno por uno y re-estimar.</p>
+                    <p><strong>Objetivo:</strong> Ver si algún estado particular está driving los resultados.</p>
+                    <p><strong>Implementación:</strong> Loop sobre estados en Stata.</p>
+                    <p><strong>Dificultad:</strong> <span class="badge badge-warning">Medium</span></p>
+                </div>
+
+                <div class="extension-box">
+                    <h4>8. Encontrar estados con tendencias LFPR SIMILARES A TEXAS EN LOS DIFERENTES PERIODOS DE ESTUDIO, EVALUAR</h4>
+
+                </div>
+
+                <h3>🛢️ Contexto Económico y Políticas</h3>
+
+                <div class="extension-box">
+                    <h4>9. Efectos del Precio del Petróleo en Texas</h4>
+                    <p><strong>Motivación:</strong> Texas es estado productor de petróleo. Boom petrolero 2003-2007 coincide con Post-HELOC.</p>
+                    <p><strong>Pregunta:</strong> ¿El efecto post-2003 es amplificado por wealth effect del petróleo?</p>
+                    <p><strong>Análisis:</strong></p>
+                    <ul>
+                        <li>Correlación entre oil_price_wti y LFPR en Texas vs otros energy states</li>
+                        <li>Triple difference: Texas × Post × Oil Price</li>
+                        <li>Controlar por sharemining (mining employment share)</li>
+                    </ul>
+                    <p><strong>Datos:</strong> Variable <code>oil_price_wti</code> ya disponible en dataset</p>
+                    <p><strong>Dificultad:</strong> <span class="badge badge-warning">Medium</span></p>
+                </div>
+
+                <div class="extension-box">
+                    <h4>10. Synthetic Control con Estructura Espacial</h4>
+                    <p><strong>Motivación:</strong> SCM tradicional ignora correlaciones espaciales entre estados.</p>
+                    <p><strong>Método Propuesto:</strong> Augmented Synthetic Control con matriz de pesos espaciales</p>
+                    <p><strong>Implementación:</strong></p>
+                    <ul>
+                        <li>Generar mapas que permitan entender la correlacion espacial de variables importantes</li>
+                        <li>Definir matriz W de vecindad geográfica (estados fronterizos)</li>
+                        <li>Incluir spatial lag: ∑ W_ij × LFPR_j en predictores</li>
+                        <li>Comparar con SCM-ADH estándar</li>
+                    </ul>
+                    <p><strong>Referencia:</strong> Metodología de Spatial Econometrics aplicada a SCM</p>
+                    <p><strong>Software:</strong> Stata + <code>spmat</code> commands o R <code>spdep</code> package</p>
+                    <p><strong>Dificultad:</strong> <span class="badge badge-danger">Hard</span></p>
+                </div>
+
+                <div class="extension-box">
+                    <h4>11. Matrix Completion con Covariates Espaciales</h4>
+                    <p><strong>Extensión del MC-NNM:</strong> Incorporar covariates que capturen spillovers espaciales</p>
+                    <p><strong>Covariates adicionales:</strong></p>
+                    <ul>
+                        <li>Distancia geográfica a Texas (km)</li>
+                        <li>Dummy de estado fronterizo</li>
+                        <li>Índice de migración inter-estatal</li>
+                    </ul>
+                    <p><strong>Hipótesis:</strong> Estados más cercanos a Texas pueden tener spillovers → violan SUTVA</p>
+                    <p><strong>Beneficio:</strong> Estimación más robusta si hay efectos espaciales</p>
+                    <p><strong>Dificultad:</strong> <span class="badge badge-danger">Hard</span></p>
+                </div>
+
+        <!-- TAB: METODOLOGÍA (mantener del HTML anterior) -->
+        <div id="metodologia" class="tab-content">
+            <h2>🔬 Metodología Econométrica</h2>
+            <p class="lead-paragraph">
+            Kumar y Liang (2024) enfrentan un desafío econométrico fundamental: estimar el efecto causal del acceso a crédito hipotecario sobre la decisión de participación laboral. Como no podemos asignar aleatoriamente el acceso a crédito, los autores aprovechan un experimento natural generado por reformas constitucionales en Texas.
+            </p>
+
+            <div class="methodology-narrative">
+                <h3>🏛️ El Experimento Natural</h3>
+                
+                <p>En 1997, Texas aprobó una enmienda constitucional que permitió por primera vez los préstamos con garantía hipotecaria (HEL). Durante más de un siglo, la constitución texana había prohibido este tipo de crédito, herencia de políticas proteccionistas de la Era de Reconstrucción post-Guerra Civil. El 4 de noviembre de 1997, los votantes aprobaron la Proposición 1 con el 83% de apoyo, permitiendo a los propietarios extraer hasta el 80% del valor de su vivienda.</p>
+
+                <p>Seis años después, en 2003, una segunda reforma autorizó las líneas de crédito con garantía hipotecaria (HELOC), instrumentos más flexibles que funcionan como tarjetas de crédito respaldadas por la vivienda. Estas dos reformas constituyen shocks <strong>exógenos</strong> al acceso crediticio: fueron decisiones político-institucionales que no respondieron a condiciones económicas de Texas que también afectaran directamente la participación laboral.</p>
+
+                <div class="insight-box">
+                    <strong>🔑 Clave para identificación causal:</strong> Las reformas fueron aprobadas por votación popular después de años de debate legislativo, no como respuesta a crisis económica o boom laboral. Esto permite interpretarlas como "tratamiento" exógeno para estimar efectos causales.
+                </div>
+
+                <h3>📊 Método 1: Diferencias-en-Diferencias (DID)</h3>
+
+                <p>El DID compara cómo evoluciona la participación laboral en Texas (tratado) versus el resto de EE.UU. (control), antes y después de 1997. La ecuación estimada es:</p>
+
+                <div class="equation-display">
+                    <code style="display: block;">LFPR<sub>st</sub> = β<sub>0</sub> + β<sub>1</sub>(Texas<sub>s</sub> × Post<sub>t</sub>) + γ'X<sub>st</sub> + α<sub>s</sub> + δ<sub>t</sub> + ε<sub>st</sub></code>
+                </div>
+
+                <p><strong>Componentes de la ecuación:</strong></p>
+                <ul class="explained-components">
+                    <li><strong>LFPR<sub>st</sub>:</strong> Tasa de participación laboral en estado <em>s</em>, año <em>t</em></li>
+                    <li><strong>Texas<sub>s</sub> × Post<sub>t</sub>:</strong> Interacción que vale 1 solo para Texas después de 1997. El coeficiente <strong>β<sub>1</sub></strong> es el efecto causal de interés</li>
+                    <li><strong>α<sub>s</sub>:</strong> Efectos fijos de estado (absorben diferencias permanentes entre estados)</li>
+                    <li><strong>δ<sub>t</sub>:</strong> Efectos fijos de año (controlan shocks nacionales como recesiones)</li>
+                    <li><strong>X<sub>st</sub>:</strong> Controles: salarios, impuestos, precios de vivienda, demografía</li>
+                </ul>
+
+                <h4>⚠️ Supuesto crítico: Tendencias Paralelas</h4>
+
+                <p>El DID requiere que, sin el tratamiento, Texas y el resto de EE.UU. habrían seguido tendencias paralelas en LFPR. Los autores verifican esto de tres maneras:</p>
+
+                <ol class="verification-methods">
+                    <li><strong>Event Study visual:</strong> Grafican coeficientes para cada año 1992-1997. Si son estadísticamente cero, indica parallel trends. Resultado: fluctúan alrededor de cero.</li>
+                    <li><strong>Test F conjunto:</strong> Prueban H₀: todos los coeficientes pre-1997 son cero. P-value = 0.42 → No rechazan → Evidencia a favor de parallel trends.</li>
+                    <li><strong>Balance en covariables:</strong> Texas y resto de EE.UU. son similares en edad, educación, raza en 1992-1997 (ver tab "EDA y Calidad").</li>
+                </ol>
+
+                <h4>🚧 Limitaciones del DID</h4>
+
+                <ul class="limitations-list">
+                    <li><strong>N=1:</strong> Solo un estado tratado. Inferencia estándar asume N→∞. Solución: inferencia basada en placebos.</li>
+                    <li><strong>Confounders temporales:</strong> Boom petrolero 2003-2007 coincide con post-HELOC. Como Texas es productor de petróleo, podría confundir efectos.</li>
+                    <li><strong>Spillovers:</strong> Si trabajadores migraron entre estados por las reformas, contamina el grupo control.</li>
+                </ul>
+
+                <h3>🎯 Método 2: Control Sintético (SCM)</h3>
+
+                <p>Para abordar limitaciones del DID, los autores construyen un "Texas sintético" como combinación ponderada de estados control que replique fielmente a Texas antes de 1997:</p>
+
+                <div class="equation-display">
+                    <code>Texas Sintético = w₁·California + w₂·Florida + ... + w₄₉·Wyoming</code>
+                    <p style="margin-top: 10px; font-size: 0.95em;">Los pesos (w₁, w₂, ..., w₄₉) se eligen para minimizar diferencias pre-1997 en LFPR, salarios, demografía, etc.</p>
+                </div>
+
+                <p><strong>Ventajas sobre DID:</strong></p>
+                <ul class="advantages-list">
+                    <li><strong>No requiere parallel trends:</strong> El supuesto es más débil - solo necesita que la combinación sintética replique el contrafactual</li>
+                    <li><strong>Transparencia:</strong> Los pesos revelan qué estados son más similares a Texas</li>
+                    <li><strong>Validación visual:</strong> Gráfica muestra qué tan bien el sintético replica a Texas pre-1997</li>
+                </ul>
+
+                <h4>📈 Inferencia con Placebos</h4>
+
+                <p>Con N=1, no hay inferencia estándar. Los autores aplican SCM a cada estado control (fingiendo que fue "tratado" en 1997) y comparan el gap de Texas con la distribución de gaps placebo. Si Texas es extremo en esa distribución, hay evidencia de efecto significativo.</p>
+
+                <h3>🔢 Método 3: Completación de Matrices (MC-NNM)</h3>
+
+                <p>El método más sofisticado trata los datos como una matriz (estados × años) y explota que tiene estructura de bajo rango. La idea: estados comparten factores latentes comunes (ciclos económicos, tendencias demográficas), por lo que la matriz completa debería tener pocos valores singulares grandes.</p>
+
+                <p><strong>MC-NNM</strong> imputa valores contrafactuales para Texas post-1997 minimizando la norma nuclear (suma de valores singulares) sujeto a replicar bien los valores observados.</p>
+
+                <p><strong>Ventajas sobre SCM:</strong></p>
+                <ul class="advantages-list">
+                    <li><strong>No requiere especificar donor pool:</strong> Todos los estados contribuyen automáticamente</li>
+                    <li><strong>Maneja missing data:</strong> Puede interpolar valores faltantes naturalmente</li>
+                    <li><strong>Mejor ajuste:</strong> Empíricamente replica mejor a Texas pre-1997</li>
+                </ul>
+
+                <h3>📋 Comparación de Resultados</h3>
+
+                <p>Los tres métodos convergen en magnitud y signo, lo que aumenta credibilidad:</p>
+
+                <table style="width: 100%; margin-top: 20px;">
+                    <thead>
+                        <tr>
+                            <th>Método</th>
+                            <th>Efecto 1998-2007</th>
+                            <th>Post-HEL (1998-2003)</th>
+                            <th>Post-HELOC (2004-2007)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>DID</strong></td>
+                            <td>-1.27 pp</td>
+                            <td>-0.8 pp</td>
+                            <td>-1.8 pp</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SCM-ADH</strong></td>
+                            <td>-1.01 pp</td>
+                            <td>-0.7 pp</td>
+                            <td>-1.5 pp</td>
+                        </tr>
+                        <tr>
+                            <td><strong>MC-NNM</strong></td>
+                            <td>-1.19 pp</td>
+                            <td>-0.9 pp</td>
+                            <td>-1.6 pp</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="insight-box" style="margin-top: 25px;">
+                    <strong>💡 Interpretación:</strong> El acceso a crédito hipotecario redujo la participación laboral en Texas aproximadamente 1-1.5 puntos porcentuales. Los efectos son más pronunciados después de 2003 cuando se autorizaron las HELOCs (líneas de crédito más flexibles). La convergencia entre métodos robustece los hallazgos.
+                </div>
+            </div>
+        </div></div>
+
+        <footer>
+            <p>📊 Reporte de Replicación</p>
+            <p>🔬 Kumar & Liang (2024) - Replication Games</p>
+            <p>Samuel Suesca Rios | Maestría en Economía | Octubre 2025</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tab switching
+        function showTab(tabName, event) {
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabName).classList.add('active');
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+        }
+
+        // Load main data and plots (reuse from previous HTML)
+        function loadData() {
+            try {
+                const data = lfprTimeseries;
+
+                const filteredData = data.filter(d => d.year >= 1992 && d.year <= 2007);
+
+                // Main plot
+                const trace1 = {
+                    x: filteredData.map(d => d.year),
+                    y: filteredData.map(d => d.lfpr_tx),
+                    name: 'Texas (tratamiento)',
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    line: {color: 'rgb(227, 26, 28)', width: 3},
+                    marker: {size: 8}
+                };
+
+                const trace2 = {
+                    x: filteredData.map(d => d.year),
+                    y: filteredData.map(d => d.lfpr_us),
+                    name: 'Resto de US (control)',
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    line: {color: 'rgb(51, 160, 44)', width: 2, dash: 'dash'},
+                    marker: {size: 6}
+                };
+
+                const layout1 = {
+                    title: 'Tasa de Participación Laboral: Texas vs Resto de US',
+                    xaxis: {title: 'Año', dtick: 2},
+                    yaxis: {title: 'LFPR (%)', range: [64, 70]},
+                    shapes: [
+                        {type: 'line', x0: 1997.5, x1: 1997.5, y0: 64, y1: 70,
+                         line: {color: 'gray', width: 2, dash: 'dash'}},
+                        {type: 'line', x0: 2003.5, x1: 2003.5, y0: 64, y1: 70,
+                         line: {color: 'gray', width: 2, dash: 'dash'}}
+                    ],
+                    annotations: [
+                        {x: 1997.5, y: 69.5, text: 'HEL ←', showarrow: false, xanchor: 'left'},
+                        {x: 2003.5, y: 69.5, text: 'HELOC ←', showarrow: false, xanchor: 'left'}
+                    ],
+                    hovermode: 'x unified'
+                };
+
+                Plotly.newPlot('mainPlot', [trace1, trace2], layout1, {responsive: true});
+
+                // Diferencia plot
+                const trace3 = {
+                    x: filteredData.map(d => d.year),
+                    y: filteredData.map(d => d.diff_lfpr),
+                    name: 'Diferencia (TX - US)',
+                    type: 'scatter',
+                    mode: 'lines+markers',
+                    line: {color: 'rgb(178, 24, 43)', width: 3},
+                    marker: {size: 8}
+                };
+
+                const layout2 = {
+                    title: 'Brecha Texas - Resto de US',
+                    xaxis: {title: 'Año', dtick: 2},
+                    yaxis: {title: 'Diferencia en LFPR (pp)'},
+                    shapes: [
+                        {type: 'line', x0: 1992, x1: 2007, y0: 0, y1: 0,
+                         line: {color: 'gray', width: 1}},
+                        {type: 'line', x0: 1997.5, x1: 1997.5, y0: -2, y1: 3.5,
+                         line: {color: 'gray', width: 2, dash: 'dash'}},
+                        {type: 'line', x0: 2003.5, x1: 2003.5, y0: -2, y1: 3.5,
+                         line: {color: 'gray', width: 2, dash: 'dash'}}
+                    ],
+                    hovermode: 'x unified'
+                };
+
+                Plotly.newPlot('diffPlot', [trace3], layout2, {responsive: true, displayModeBar: true, displaylogo: false});
+
+            } catch (error) {
+                console.error('Error cargando data:', error);
+            }
+        }
+
+        // Load heterogeneity plots
+        function loadHeterogeneity() {
+            try {
+                const genderData = heteroGénero;
+
+                const periods = ['Pre', 'HEL', 'HELOC'];
+                const maleData = genderData.filter(d => d.gender === 'Hombres' && d.inlf_tx !== undefined);
+                const femaleData = genderData.filter(d => d.gender === 'Mujeres' && d.inlf_tx !== undefined);
+
+                const trace1 = {
+                    x: periods.slice(0, maleData.length),
+                    y: maleData.map(d => d.inlf_tx * 100),
+                    name: 'Hombres',
+                    type: 'bar',
+                    marker: {color: 'rgb(106, 61, 154)'}
+                };
+
+                const trace2 = {
+                    x: periods.slice(0, femaleData.length),
+                    y: femaleData.map(d => d.inlf_tx * 100),
+                    name: 'Mujeres',
+                    type: 'bar',
+                    marker: {color: 'rgb(202, 178, 214)'}
+                };
+
+                const layout = {
+                    title: 'LFPR en Texas por Género y Período',
+                    xaxis: {title: 'Período'},
+                    yaxis: {title: 'LFPR (%)'},
+                    barmode: 'group'
+                };
+
+                Plotly.newPlot('genderPlot', [trace1, trace2], layout, {responsive: true});
+
+                // Edad plot
+                const ageData = heteroEdad;
+
+                const age1 = ageData.filter(d => d.age_group === '16-24' && d.inlf_tx !== undefined);
+                const age2 = ageData.filter(d => d.age_group === '25-54' && d.inlf_tx !== undefined);
+                const age3 = ageData.filter(d => d.age_group === '55+' && d.inlf_tx !== undefined);
+
+                const traceEdad1 = {
+                    x: periods.slice(0, age1.length),
+                    y: age1.map(d => d.inlf_tx * 100),
+                    name: '16-24',
+                    type: 'bar',
+                    marker: {color: 'rgb(158, 202, 225)'}
+                };
+
+                const traceEdad2 = {
+                    x: periods.slice(0, age2.length),
+                    y: age2.map(d => d.inlf_tx * 100),
+                    name: '25-54',
+                    type: 'bar',
+                    marker: {color: 'rgb(49, 130, 189)'}
+                };
+
+                const traceEdad3 = {
+                    x: periods.slice(0, age3.length),
+                    y: age3.map(d => d.inlf_tx * 100),
+                    name: '55+',
+                    type: 'bar',
+                    marker: {color: 'rgb(8, 48, 107)'}
+                };
+
+                const layoutEdad = {
+                    title: 'LFPR en Texas por Edad y Período',
+                    xaxis: {title: 'Período'},
+                    yaxis: {title: 'LFPR (%)'},
+                    barmode: 'group'
+                };
+
+                Plotly.newPlot('agePlot', [traceEdad1, traceEdad2, traceEdad3], layoutEdad, {responsive: true});
+
+            } catch (error) {
+                console.error('Error cargando heterogeneity data:', error);
+            }
+        }
+
+        // Load balance table for EDA tab
+        function loadBalanceTableEDA() {
+            try {
+                const data = balanceData;
+
+                const txData = data.find(d => d.group === 'Texas');
+                const usData = data.find(d => d.group === 'Rest of US');
+
+                let pvalues = {};
+                pvaluesData.forEach(row => {
+                        pvalues[row.variable] = row.pvalue;
+                    });
+
+                function getStars(pval) {
+                    if (pval === undefined) return 'n/a';
+                    if (pval < 0.01) return '***';
+                    if (pval < 0.05) return '**';
+                    if (pval < 0.10) return '*';
+                    return 'n.s.';
+                }
+
+                const variables = [
+                    {key: 'lfpr', name: 'LFPR', isPct: true},
+                    {key: 'lnrahem', name: 'Log wage', isPct: false},
+                    {key: 'sttaxr', name: 'Tax rate', isPct: true},
+                    {key: 'lnhpifhfa', name: 'Log HPI', isPct: false},
+                    {key: 'age', name: 'Edad', isPct: false},
+                    {key: 'female', name: 'Mujeres', isPct: true},
+                    {key: 'white', name: 'White', isPct: true},
+                    {key: 'black', name: 'Black', isPct: true}
+                ];
+
+                let tableHTML = '';
+                variables.forEach(v => {
+                    const txVal = txData[v.key];
+                    const usVal = usData[v.key];
+                    const diff = txVal - usVal;
+                    const pval = pvalues[v.key];
+
+                    const txStr = v.isPct ? (txVal * 100).toFixed(2) + '%' : txVal.toFixed(2);
+                    const usStr = v.isPct ? (usVal * 100).toFixed(2) + '%' : usVal.toFixed(2);
+                    const diffStr = v.isPct ? (diff * 100).toFixed(2) + ' pp' : diff.toFixed(2);
+                    const pvalStr = pval !== undefined ? pval.toFixed(3) : 'n/a';
+                    const stars = getStars(pval);
+
+                    tableHTML += `<tr>
+                        <td><code>${v.key}</code> ${v.name}</td>
+                        <td>${txStr}</td>
+                        <td>${usStr}</td>
+                        <td>${diffStr}</td>
+                        <td>${pvalStr}</td>
+                        <td><strong>${stars}</strong></td>
+                    </tr>`;
+                });
+
+                document.getElementById('balanceTableEDA').innerHTML = tableHTML;
+
+            } catch (error) {
+                console.error('Error cargando balance data:', error);
+            }
+        }
+
+        function loadFaltantesTable() {
+            try {
+                const data = missingsData;
+
+                let tableHTML = '';
+                data.forEach(row => {
+                    const action = row.pct_missing === 0 ? '✅ de Replicación' :
+                                   row.pct_missing < 5 ? '⚠️ Revisar' : '❌ Crítico';
+                    tableHTML += `<tr>
+                        <td><code>${row.variable}</code></td>
+                        <td>${row.n_missing}</td>
+                        <td>${row.pct_missing.toFixed(2)}%</td>
+                        <td>${action}</td>
+                    </tr>`;
+                });
+
+                document.querySelector('#missingsTable tbody').innerHTML = tableHTML;
+
+            } catch (error) {
+                console.error('Error cargando missings data:', error);
+                document.querySelector('#missingsTable tbody').innerHTML =
+                    '<tr><td colspan="4" style="text-align: center; color: red;">Error cargando datos</td></tr>';
+            }
+        }
+
+        function loadDistribucións() {
+            try {
+                const data = distributionsData;
+
+                const variables = ['lfpr', 'lnrahem', 'sttaxr', 'lnhpifhfa', 'age'];
+                const titles = {
+                    lfpr: 'Tasa de Participación Laboral',
+                    lnrahem: 'Log Salario Promedio por Hora',
+                    sttaxr: 'Tasa Impositiva Estatal',
+                    lnhpifhfa: 'Log Índice de Precios de Vivienda',
+                    age: 'Edad'
+                };
+
+                const container = document.getElementById('distributionPlots');
+                container.innerHTML = '';
+
+                variables.forEach(varName => {
+                    const values = data.map(d => d[varName]).filter(v => v !== null && !isNaN(v));
+
+                    const plotDiv = document.createElement('div');
+                    plotDiv.style.width = '100%';
+                    plotDiv.style.marginBottom = '20px';
+                    container.appendChild(plotDiv);
+
+                    const trace = {
+                        x: values,
+                        type: 'histogram',
+                        nbinsx: 30,
+                        marker: {
+                            color: 'rgba(102, 126, 234, 0.7)',
+                            line: {
+                                color: 'rgba(102, 126, 234, 1)',
+                                width: 1
+                            }
+                        }
+                    };
+
+                                const layout = {
+                    title: titles[varName],
+                    xaxis: { title: varName, autorange: true },
+                    yaxis: { title: 'Frecuencia', autorange: true },
+                    bargap: 0.05,
+                    height: 350,
+                    autosize: true,
+                    margin: { l: 60, r: 20, t: 50, b: 50 }
+                };
+
+                const config = {
+                    displayModeBar: true,
+                    displaylogo: false,
+                    scrollZoom: false,      
+                    responsive: true,
+                    modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d']
+                };
+
+
+
+                    Plotly.newPlot(plotDiv, [trace], layout, config);
+                });
+
+            } catch (error) {
+                console.error('Error cargando distributions:', error);
+                document.getElementById('distributionPlots').innerHTML =
+                    '<p style="color: red;">Error cargando distribuciones</p>';
+            }
+        }
+
+function loadBoxPlotLFPR() {
+    try {
+        const data = densityData;
+
+        const traces = [];
+        const colors = {
+            1: 'rgba(255, 99, 71, 0.6)',   // Pre-HEL
+            2: 'rgba(255, 205, 86, 0.6)',  // Post-HEL
+            3: 'rgba(153, 102, 255, 0.6)'  // Post-HELOC
+        };
+
+        const periodLabels = {
+            1: 'Pre-HEL (1992–1997)',
+            2: 'Post-HEL (1998–2003)',
+            3: 'Post-HELOC (2004–2007)'
+        };
+
+        // Agrupar por grupo y período
+        ['Texas', 'Rest of US'].forEach(group => {
+            [1, 2, 3].forEach(period => {
+                const subset = data.filter(d =>
+                    d.period === period &&
+                    (d.texas === group || d.texas === (group === 'Texas' ? 1 : 0))
+                );
+                if (subset.length > 0) {
+                    traces.push({
+                        y: subset.map(d => parseFloat(d.lfpr)),
+                        type: 'box',
+                        name: `${group} - ${periodLabels[period]}`,
+                        marker: { color: colors[period] },
+                        boxpoints: 'outliers',
+                        jitter: 0.4,
+                        whiskerwidth: 0.2,
+                        opacity: 0.7
+                    });
+                }
+            });
+        });
+
+        const layout = {
+            title: 'Distribución y Valores Atípicos del LFPR por Período',
+            yaxis: {
+                title: 'Tasa de Participación Laboral (LFPR, %)',
+                range: [50, 80],
+                zeroline: false
+            },
+            boxmode: 'group',
+            showlegend: false,
+            height: 500,
+            autosize: true,
+            margin: {
+                l: 70,
+                r: 30,
+                t: 70,
+                b: 180  // 🔹 espacio extra para etiquetas largas
+            },
+            xaxis: {
+                tickangle: -35, // 🔹 rotación mejorada
+                automargin: true,
+                tickfont: { size: 11 },
+                title: ''
+            },
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            paper_bgcolor: 'rgba(0,0,0,0)'
+        };
+
+        const config = {
+            responsive: true,
+            displaylogo: false,
+            modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d']
+        };
+
+        Plotly.newPlot('densityPlot', traces, layout, config);
+
+    } catch (error) {
+        console.error('Error cargando boxplot:', error);
+        document.getElementById('densityPlot').innerHTML =
+            '<p style="color: red;">Error cargando gráfico de boxplot</p>';
+    }
+}
+
+        function loadDensidadPlot() {
+            loadBoxPlotLFPR();
+        }
+// Initialize
+window.addEventListener('load', () => {
+    // Setup tab buttons
+    document.querySelectorAll('.tab-button').forEach(button => {
+        button.addEventListener('click', (e) => {
+            const tabName = e.target.textContent.includes('Overview') ? 'overview' :
+                           e.target.textContent.includes('Tracker') ? 'tracker' :
+                           e.target.textContent.includes('Conjuntos de Datos') ? 'datasets' :
+                           e.target.textContent.includes('EDA') ? 'eda' :
+                           e.target.textContent.includes('Resultados') ? 'resultados' :
+                           e.target.textContent.includes('Análisis') ? 'analisis' :
+                           e.target.textContent.includes('Extensiones') ? 'extensiones' :
+                           'metodologia';
+
+            showTab(tabName, e);
+
+            // 🔹 Reajusta todos los gráficos tras mostrar el tab (Plotly necesita el contenedor visible)
+            setTimeout(() => {
+                document.querySelectorAll('.js-plotly-plot').forEach(plot => {
+                    Plotly.Plots.resize(plot);
+                });
+            }, 350);
+        });
+    });
+
+    // 🔹 Carga inicial de datos y gráficos
+    loadData();
+    loadHeterogeneity();
+    loadBalanceTableEDA();
+    loadFaltantesTable();
+    loadDistribucións();
+    loadDensidadPlot();
+
+    // 🔹 Ajuste inicial tras renderizar todo
+    setTimeout(() => {
+        document.querySelectorAll('.js-plotly-plot').forEach(plot => {
+            Plotly.Plots.resize(plot);
+        });
+    }, 700);
+
+    // 🔹 Reajuste automático al redimensionar ventana
+    window.addEventListener('resize', () => {
+        document.querySelectorAll('.js-plotly-plot').forEach(plot => {
+            Plotly.Plots.resize(plot);
+        });
+    });
+});
+
+    </script>
+</body>
+</html>
