@@ -1,80 +1,129 @@
-# 🚀 Replication Package - Carpeta de Trabajo
+# 🚀 Labor Market Effects of Credit Constraints - Replication Package
 
 **Paper:** Labor Market Effects of Credit Constraints: Evidence from a Natural Experiment
 **Autores:** Anil Kumar y Che-Yuan Liang
-**Journal:** The Review of Economics and Statistics (2024)
-**Autor Replication:** Samuel Suesca Rios
+**Journal:** American Economic Journal: Economic Policy (2024)
+**Autor Replicación:** Samuel Suesca Rios
 **Fecha:** Octubre 2025
 
+[![Replication Status](https://img.shields.io/badge/Replication-96%25-brightgreen)](REPLICATION_TRACKER.csv)
+[![Stata](https://img.shields.io/badge/Stata-17%2B-blue)](https://www.stata.com/)
+[![R](https://img.shields.io/badge/R-4.1%2B-276DC3)](https://www.r-project.org/)
+
 ---
 
-## 🌟 NUEVO: Reporte Interactivo HTML
+## 🌟 Reporte Interactivo Web
 
-**📊 Ver reporte completo:** `results/eda/reporte_completo.html`
+**📊 Accede al reporte completo** con visualizaciones interactivas, análisis de datos y documentación detallada.
 
-Este reporte contiene **8 tabs interactivos** con:
-- ✅ Estado de replicación (96% completado)
-- ✅ Análisis exploratorio extendido (EDA)
-- ✅ Análisis de calidad de datos
-- ✅ Visualizaciones interactivas con Plotly
-- ✅ Análisis crítico y extensiones propuestas
-- ✅ Documentación completa de metodologías
+### Inicio Rápido (5 minutos):
 
-### Cómo abrir el reporte:
-
-**Opción A - Servidor HTTP (Recomendado):**
 ```bash
-cd results/eda
+cd reporte
+./iniciar_servidor.sh
+```
+
+El servidor se abrirá automáticamente en tu navegador en `http://localhost:8000`
+
+**Contenido del Reporte (10 tabs interactivos):**
+1. **📋 Overview** - Historia del paper y contexto del experimento natural
+2. **💾 Conjuntos de Datos** - Descripción de los 4 datasets utilizados
+3. **🔬 Metodología** - Explicación detallada de DID, SCM, Elastic Net y MC-NNM
+4. **📊 EDA y Calidad** - Análisis exploratorio completo con:
+   - Estadísticas descriptivas por estado/grupo
+   - Análisis de valores faltantes y outliers
+   - Test de parallel trends
+   - Balance pre-tratamiento con significancia estadística
+5. **🗺️ Mapas** - Visualizaciones geográficas (LISA, evolución temporal, distancias)
+6. **📈 Resultados** - Gráficos interactivos de efectos estimados con Plotly
+7. **🔬 Reproducibilidad** - Análisis de robustez y sensitivity checks
+8. **✅ Tracker** - Estado detallado de replicación (25/26 items)
+9. **🎯 Profundización** - Extensiones propuestas y análisis adicionales
+
+### Alternativa Manual:
+
+```bash
+cd reporte
 python3 -m http.server 8000
-```
-Luego abrir navegador en: http://localhost:8000/reporte_completo.html
-
-**Opción B - Archivo local:**
-```bash
-open results/eda/reporte_completo.html
+# Abrir en navegador: http://localhost:8000
 ```
 
-⚠️ **Nota:** Algunos navegadores bloquean fetch de archivos locales (CORS). Usar servidor HTTP si hay problemas.
+⚠️ **Importante:** El reporte usa `fetch()` para cargar contenido dinámicamente. **Debe ejecutarse desde un servidor HTTP** (no abrir directamente el archivo `index.html`).
 
 ---
 
-## 📁 CONTENIDO DE ESTA CARPETA
+## 📁 Estructura del Repositorio
 
 ```
 trabajo/
-├── data/                          # Datos procesados
-│   ├── state_year_panel_dataset.dta        # ⭐ Principal
-│   ├── basic_cps_IPUMS_lfp_by_group.dta   # Para heterogeneidad
-│   ├── county_level_variables.dta          # Para robustez
-│   ├── data_for_Matrix_Completion.csv      # Para MC-NNM
-│   └── R_mcpanel_results/                  # Resultados pre-computados
-│       ├── mcpanel.dta
-│       └── mcpanel_energystate.dta
+├── 📊 reporte/                    # ⭐ REPORTE INTERACTIVO WEB
+│   ├── index.html                 # Página principal con navegación por tabs
+│   ├── iniciar_servidor.sh       # Script para iniciar servidor local
+│   ├── partials/                  # Contenido de cada tab (carga dinámica)
+│   │   ├── overview.html
+│   │   ├── datasets.html
+│   │   ├── metodologia.html
+│   │   ├── eda.html
+│   │   ├── mapas.html
+│   │   ├── resultados.html
+│   │   ├── reproducibilidad.html
+│   │   ├── tracker.html
+│   │   └── extensiones.html
+│   ├── css/styles.css            # Estilos profesionales y responsive
+│   ├── js/
+│   │   ├── scripts.js            # Navegación y renderizado de gráficos
+│   │   └── embedded_data.js      # Datos generados desde Stata
+│   └── images/maps/              # Mapas estáticos y GIFs animados
 │
-├── programs/                      # Scripts de análisis
-│   ├── 00_quick_start.do          # ⭐ EMPIEZA AQUÍ
-│   ├── Master.do                   # Script principal completo
-│   ├── config.do                   # Instalación de paquetes
-│   ├── EDA_para_HTML.do           # 🆕 EDA para reporte HTML
-│   ├── EDA_calidad_datos.do       # 🆕 Análisis de calidad de datos
-│   ├── Figure 1, A1 Table 2, 3.do # DID
-│   ├── Figure 2A, 2B...Table 5.do # Synthetic Control
-│   ├── Figure 3.do                 # Placebos
-│   ├── Figure 5...Table 6.do      # Matrix Completion
-│   ├── Table 4.do                  # Heterogeneidad
-│   ├── mcpanel_v2.R               # Código R (opcional)
-│   └── stata_ado_files/           # Comandos auxiliares
+├── 💾 data/                       # Datos procesados listos para análisis
+│   ├── state_year_panel_dataset.dta        # ⭐ Dataset principal (50 estados × 16 años)
+│   ├── basic_cps_IPUMS_lfp_by_group.dta   # Por demografía (género, edad, educación)
+│   ├── county_level_variables.dta          # Análisis a nivel condado
+│   ├── data_for_Matrix_Completion.csv      # Input para MC-NNM
+│   ├── R_mcpanel_results/                  # Resultados pre-computados
+│   └── raw data/                           # Datos originales sin procesar
 │
-├── results/                       # Output (se genera al correr scripts)
-│   └── eda/
-│       ├── reporte_completo.html  # 🌟 REPORTE INTERACTIVO
-│       ├── tables/                 # Tablas CSV para HTML
-│       ├── data_quality/           # Análisis de calidad
-│       └── eda_log.txt            # Log de ejecución
+├── 📜 programs/                   # Scripts de análisis econométrico
+│   ├── 00_quick_start.do          # ⭐ INICIO RÁPIDO (15 min)
+│   ├── Master.do                   # Replicación completa (2-3 horas)
+│   ├── config.do                   # Instalación automática de paquetes Stata
+│   ├── Figure 1, A1 Table 2, 3.do # DID con regresión
+│   ├── Figure 2A, 2B, 4A, 4B...do # Synthetic Control Method (ADH)
+│   ├── Figure 3.do                 # Placebos y validación
+│   ├── Figure 5, A7, A8 Table 6.do# Matrix Completion
+│   ├── Table 4.do                  # Heterogeneidad por grupos
+│   ├── EDA_para_HTML.do           # Genera datos para reporte web
+│   ├── EDA_calidad_datos.do       # Análisis de calidad de datos
+│   ├── mcpanel_v2.R               # Matrix Completion en R
+│   ├── S1_Mapas.R                 # Mapas geográficos estáticos
+│   ├── S2_Mapas_Panel_Comparativo.R # Paneles comparativos
+│   ├── S3_Mapas_LISA.R            # Análisis espacial (Moran's I)
+│   ├── S4_Synthetic_Control_Espacial.R # SCM con pesos geográficos
+│   └── stata_ado_files/           # Comandos auxiliares (.ado)
 │
-├── REPLICATION_TRACKER.csv       # 🆕 Estado de replicación
-├── GUIA_EXPLORACION.md           # ⭐ Guía completa paso a paso
-└── README.md                     # Este archivo
+├── 📈 results/                    # Outputs generados
+│   ├── eda/                       # Análisis exploratorio
+│   │   ├── tables/                # CSVs con estadísticas descriptivas
+│   │   ├── data_quality/          # Análisis de completitud y outliers
+│   │   └── figures/               # Gráficos principales
+│   ├── maps/                      # Visualizaciones geográficas
+│   │   ├── static/                # Mapas PNG estáticos
+│   │   └── animated/              # Evolución temporal (GIFs)
+│   └── synthetic_control/         # Resultados de SCM espacial
+│
+├── 📚 Documentación
+│   ├── README.md                  # Este archivo
+│   ├── GUIA_EXPLORACION.md        # ⭐ Guía paso a paso (30 min - varios días)
+│   ├── PREGUNTAS_INVESTIGACION.md # 20+ extensiones propuestas
+│   ├── REPLICATION_TRACKER.csv    # Estado de cada figura/tabla (96%)
+│   ├── INSTRUCCIONES.md           # Setup inicial del workspace
+│   ├── MAPAS_GENERADOS_RESUMEN.md # Documentación de mapas
+│   └── SOLUCION_CORS.md           # Troubleshooting para servidor web
+│
+└── 🛠️ Utilidades
+    ├── setup_workspace.sh         # Configuración inicial
+    ├── embed_data.py              # Genera embedded_data.js desde CSVs
+    └── verificar_integracion_mapas.sh # Verifica mapas en HTML
 ```
 
 ---
@@ -96,107 +145,129 @@ trabajo/
 
 ---
 
-## 🎯 INICIO RÁPIDO (15 minutos)
+## 🎯 INICIO RÁPIDO
 
-### **Opción 0: Ver Reporte HTML (Más Rápido - 5 minutos)** 🆕
+Hay tres formas de explorar este paquete de replicación, dependiendo de tu objetivo:
+
+### **Opción 1: Reporte Web Interactivo (⭐ Recomendado - 5 min)**
+
+La forma más rápida de entender el proyecto y sus resultados:
 
 ```bash
-cd results/eda
-python3 -m http.server 8000
-# Abrir: http://localhost:8000/reporte_completo.html
+cd reporte
+./iniciar_servidor.sh
 ```
 
-**Contenido del Reporte Interactivo:**
-1. **Overview** - Resumen ejecutivo del paper
-2. **Tracker** - Visualización del estado de replicación
-3. **Datasets** - Descripción de las 4 bases de datos
-4. **EDA & Quality** - Análisis exploratorio completo con:
-   - Estadísticas descriptivas por estado/grupo
-   - Análisis de valores faltantes
-   - Histogramas de distribuciones
-   - Boxplots de outliers por período
-   - Test de parallel trends
-   - Balance pre-tratamiento con significancia
-5. **Resultados** - Gráficos interactivos de efectos estimados
-6. **Análisis Crítico** - 4 fortalezas + 5 debilidades
-7. **Extensiones** - 11 propuestas priorizadas
-8. **Metodología** - Detalles de DID, SCM, MC-NNM
+O alternativamente:
+```bash
+cd reporte
+python3 -m http.server 8000
+# Abrir navegador en: http://localhost:8000
+```
 
-### **Opción 1: Exploración Guiada (Recomendado para principiantes)**
+**Explora los 10 tabs:**
+- 📋 **Overview**: Historia completa del experimento natural de Texas
+- 💾 **Conjuntos de Datos**: Los 4 datasets y su estructura
+- 🔬 **Metodología**: Explicación detallada de cada método econométrico
+- 📊 **EDA y Calidad**: Estadísticas, parallel trends, balance tests
+- 🗺️ **Mapas**: Visualizaciones geográficas y análisis espacial
+- 📈 **Resultados**: Efectos estimados con gráficos interactivos Plotly
+- 🔬 **Reproducibilidad**: Robustez y sensitivity analysis
+- ✅ **Tracker**: Estado detallado de cada figura/tabla replicada
+- 🎯 **Profundización**: Extensiones propuestas para investigación
+
+### **Opción 2: Análisis Rápido en Stata (15 min)**
+
+Para ver los resultados principales en Stata sin replicar todo:
 
 ```stata
-* 1. Abrir Stata
-* 2. Cambiar a este directorio
-cd "/Users/angelsamuelsuescarios/Documents/Maestria/ReplicationGames/trabajo"
+* 1. Cambiar al directorio del proyecto
+cd "/ruta/a/tu/carpeta/trabajo"
 
-* 3. Correr script de exploración rápida
+* 2. Correr exploración rápida
 do "programs/00_quick_start.do"
 ```
 
-**Este script te mostrará:**
-- ✅ Estructura de los datos
-- ✅ Gráfico de LFPR (Texas vs resto)
-- ✅ Estimación DID básica
-- ✅ Test informal de parallel trends
-- ✅ Comparación pre/post tratamiento
+**Este script muestra:**
+- ✅ Estructura del panel (50 estados × 16 años)
+- ✅ Gráfico LFPR: Texas vs promedio de controles
+- ✅ Estimación DID básica (-1.27 pp)
+- ✅ Test de parallel trends pre-tratamiento
+- ✅ Comparación de medias pre/post
 - ✅ Heterogeneidad por género
 
-### **Opción 2: Replicación Completa (2-3 horas)**
+### **Opción 3: Replicación Completa (2-3 horas)**
+
+Para replicar todas las figuras y tablas del paper:
 
 ```stata
-* 1. Abrir Stata
-cd "/Users/angelsamuelsuescarios/Documents/Maestria/ReplicationGames/trabajo"
+* 1. Cambiar al directorio
+cd "/ruta/a/tu/carpeta/trabajo"
 
-* 2. Instalar paquetes necesarios (primera vez solamente)
+* 2. Primera vez: instalar paquetes necesarios
 do "programs/config.do"
 
-* 3. Correr replicación completa
+* 3. Ejecutar replicación completa
 do "programs/Master.do"
 ```
 
-**Genera:**
-- Todas las figuras (1, 2A-B, 3, 4A-B, 5, A1-A9)
-- Todas las tablas (2-6, A1-A2)
-- Log file con resultados
+**Genera (96% de replicación exitosa):**
+- ✅ Todas las figuras: 1, 2A-B, 3, 4A-B, 5, A1-A9
+- ✅ Todas las tablas: 2, 3, 4, 5, 6, A1
+- ⚠️ Table A2 no replicada (requiere datos propietarios PSID)
+- 📄 Logs detallados de cada script
 
 ---
 
 ## 📚 RECURSOS DE APRENDIZAJE
 
-### **1. Documentos en esta carpeta:**
+### **Documentación Incluida:**
 
-- **`GUIA_EXPLORACION.md`** ⭐ - Guía completa con:
-  - Explicación de cada método
-  - Código comentado paso a paso
-  - Ejercicios sugeridos
-  - Tips de troubleshooting
+| Archivo | Contenido | Para quién |
+|---------|-----------|------------|
+| **`GUIA_EXPLORACION.md`** | Guía detallada paso a paso con código comentado y ejercicios | Principiantes |
+| **`PREGUNTAS_INVESTIGACION.md`** | 20+ extensiones propuestas para profundizar el análisis | Investigadores |
+| **`REPLICATION_TRACKER.csv`** | Estado de cada figura/tabla con notas de implementación | Replicadores |
+| **`reporte/index.html`** | Reporte web interactivo con toda la metodología explicada | Todos |
 
-### **2. Orden sugerido de exploración:**
+### **Ruta de Aprendizaje Sugerida:**
 
+**🌱 Nivel Básico (2-3 días)**
 ```
-Día 1 (2-3 horas):
-  1. Leer abstract y introduction del paper
-  2. Correr 00_quick_start.do
-  3. Entender qué es DID y por qué usar Synthetic Control
+Día 1: Contexto y DID
+  1. Ver reporte web (tab Overview + Metodología)
+  2. Leer introducción del paper original
+  3. Correr 00_quick_start.do en Stata
+  4. Entender qué es DID y parallel trends
 
-Día 2 (3-4 horas):
-  4. Explorar data/state_year_panel_dataset.dta en detalle
+Día 2: Synthetic Control
   5. Replicar Figure 1 y Table 3 (DID)
-  6. Entender parallel trends assumption
-
-Día 3 (3-4 horas):
+  6. Estudiar por qué DID puede fallar
   7. Aprender Synthetic Control Method
-  8. Replicar Figure 2 y Table 5
+  8. Replicar Figure 2A-B y Table 5
+```
+
+**🌿 Nivel Intermedio (2-3 días adicionales)**
+```
+Día 3: Validación y Robustez
   9. Entender inferencia con placebos
+  10. Replicar Figure 3 (placebos)
+  11. Explorar heterogeneidad (Table 4)
+  12. Analizar por género, edad, educación
 
-Día 4 (2-3 horas):
-  10. Explorar Matrix Completion results
-  11. Comparar los 4 métodos
-  12. Replicar Table 6
+Día 4: Métodos Avanzados
+  13. Entender Matrix Completion (MC-NNM)
+  14. Comparar 4 métodos (Table 6)
+  15. Ver análisis espacial (mapas)
+```
 
-Día 5+ (Flexible):
-  13. Hacer análisis propios
-  14. Responder preguntas de investigación adicionales
+**🌳 Nivel Avanzado (flexible)**
+```
+Semana 2+: Extensiones Propias
+  16. Elegir 1-2 extensiones de PREGUNTAS_INVESTIGACION.md
+  17. Implementar análisis propios
+  18. Documentar hallazgos
+  19. (Opcional) Crear pull request con mejoras
 ```
 
 ---
@@ -365,84 +436,138 @@ copy "data/R_mcpanel_results/mcpanel.dta" ///
 
 ---
 
-## 🆕 ANÁLISIS EXTENDIDO - EDA Y CALIDAD DE DATOS
+## 🗺️ VISUALIZACIONES GEOGRÁFICAS
 
-### **Scripts Adicionales Creados:**
+Este paquete incluye análisis espacial avanzado no presente en el paper original:
 
-#### 1. `programs/EDA_para_HTML.do`
-Genera análisis exploratorio para el reporte HTML:
-- Estadísticas descriptivas por estado
-- Test de parallel trends (testparm en interacciones)
-- Balance pre-tratamiento Texas vs resto de US
-- P-values de diferencias con t-tests
-- Exports en CSV para visualización web
+### **Mapas Generados:**
 
-**Ejecutar:**
-```stata
-cd "/Users/angelsamuelsuescarios/Documents/Maestria/ReplicationGames/trabajo"
-do programs/EDA_para_HTML.do
+**📍 Mapas Estáticos** (`results/maps/static/`)
+- LFPR por estado (pre-tratamiento, post-HEL, post-HELOC)
+- Cambios en LFPR (diferencias pre-post)
+- House Price Index por estado
+- Tasa de homeownership
+- Variables de control (tax rate, población)
+
+**🎬 Animaciones GIF** (`results/maps/animated/`)
+- Evolución de LFPR 1992-2007
+- Evolución de HPI 1992-2007
+- Evolución de homeownership
+
+**📊 Análisis Espacial** (LISA - Local Indicators of Spatial Association)
+- Moran's I para detectar clustering espacial
+- Mapas de autocorrelación local
+- Identificación de hot spots y cold spots
+
+**🎯 Synthetic Control Espacial** (`programs/S4_Synthetic_Control_Espacial.R`)
+- SCM con pesos geográficos (distancia a Texas)
+- Comparación con SCM estándar
+- Validación de robustez geográfica
+
+### **Generación de Mapas:**
+
+```r
+# Mapas básicos
+Rscript programs/S1_Mapas.R
+
+# Paneles comparativos
+Rscript programs/S2_Mapas_Panel_Comparativo.R
+
+# Análisis LISA
+Rscript programs/S3_Mapas_LISA.R
+
+# Synthetic Control espacial
+Rscript programs/S4_Synthetic_Control_Espacial.R
 ```
 
-**Outputs:** `results/eda/tables/*.csv`
-
-#### 2. `programs/EDA_calidad_datos.do`
-Análisis exhaustivo de calidad de datos:
-- Valores faltantes por variable
-- Detección de duplicados
-- Análisis de outliers (IQR, percentiles)
-- Distribuciones de variables clave
-- Resumen por dataset (4 datasets)
-
-**Ejecutar:**
-```stata
-do programs/EDA_calidad_datos.do
-```
-
-**Outputs:** `results/eda/data_quality/*.csv`
-
-### **Hallazgos de Calidad:**
-- ✅ Panel balanceado: 50 estados × 16 años = 800 obs
-- ✅ Duplicados: 0
-- ✅ Completeness promedio: 95.66%
-- ✅ Outliers en LFPR: Mínimos (dentro de rango esperado)
-- ✅ Parallel trends: No rechazado en pre-período (ver log)
+Ver `results/maps/README.md` para documentación completa.
 
 ---
 
 ## ✅ CHECKLIST DE PROGRESO
 
+**Fase 1: Exploración Inicial**
+- [ ] Exploré el reporte web interactivo (`reporte/index.html`)
+- [ ] Leí el abstract y la introducción del paper original
+- [ ] Entendí el experimento natural de Texas (1997/2003)
+- [ ] Revisé la estructura del panel de datos (50 estados × 16 años)
+
+**Fase 2: Métodos Básicos**
+- [ ] Corrí `00_quick_start.do` exitosamente
+- [ ] Entendí qué es Difference-in-Differences (DID)
+- [ ] Entendí el supuesto de parallel trends
+- [ ] Repliqué Figure 1 y Table 3 (DID)
+
+**Fase 3: Métodos Avanzados**
+- [ ] Entendí qué es Synthetic Control Method
+- [ ] Repliqué Figure 2A-B y Table 5 (SCM)
+- [ ] Entendí inferencia con placebos (Figure 3)
+- [ ] Exploré Matrix Completion (MC-NNM)
+- [ ] Comparé los 4 métodos (Table 6)
+
+**Fase 4: Análisis Complementarios**
+- [ ] Exploré heterogeneidad por grupos (Table 4)
+- [ ] Revisé mapas geográficos en el reporte
+- [ ] Analicé calidad de datos (valores faltantes, outliers)
+- [ ] Revisé `REPLICATION_TRACKER.csv`
+
+**Fase 5: Extensiones**
+- [ ] Elegí 1-2 extensiones de `PREGUNTAS_INVESTIGACION.md`
+- [ ] Implementé al menos 1 análisis propio
+- [ ] Documenté mis hallazgos
+
+---
+
+## 🤝 CONTRIBUCIONES
+
+Este repositorio acepta contribuciones. Si encuentras errores, tienes sugerencias de mejora, o has implementado alguna extensión interesante:
+
+1. **Issues**: Reporta bugs o propón mejoras en [GitHub Issues](https://github.com/Samsuesca/reporte-replication-game/issues)
+2. **Pull Requests**: Contribuye código o documentación
+3. **Extensiones**: Comparte tus análisis adicionales
+
+---
+
+## 📄 CITACIÓN
+
+Si utilizas este paquete de replicación en tu investigación o docencia, por favor cita:
+
+**Paper Original:**
 ```
-□ Leí abstract del paper
-□ Entiendo el experimento natural (Texas 1997/2003)
-□ Corrí 00_quick_start.do exitosamente
-□ Exploré state_year_panel_dataset.dta
-□ Entiendo qué es DID
-□ Repliqué Table 3 (DID)
-□ Entiendo qué es Synthetic Control
-□ Repliqué Figure 2 y Table 5 (SCM)
-□ Entiendo inferencia con placebos
-□ Comparé los 4 métodos (Table 6)
-□ 🆕 Vi el reporte HTML completo
-□ 🆕 Corrí EDA_para_HTML.do
-□ 🆕 Corrí EDA_calidad_datos.do
-□ 🆕 Revisé REPLICATION_TRACKER.csv
-□ Hice al menos 1 ejercicio propio
-□ Documenté mis hallazgos
+Kumar, A., & Liang, C.-Y. (2024). Labor Market Effects of Credit Constraints:
+Evidence from a Natural Experiment. American Economic Journal: Economic Policy.
+DOI: 10.1257/pol.20200683
+```
+
+**Paquete de Replicación:**
+```
+Suesca Rios, S. (2025). Replication Package: Labor Market Effects of Credit Constraints.
+GitHub: https://github.com/Samsuesca/reporte-replication-game
 ```
 
 ---
 
-## 📈 PRÓXIMOS PASOS
+## 📧 CONTACTO
 
-Una vez que termines la replicación:
+**Replicador:** Samuel Suesca Rios
+**Curso:** Replication Games - Maestría en Economía
+**Fecha:** Octubre 2025
 
-1. **Profundizar:** Lee los papers metodológicos (Abadie et al., Athey et al.)
-2. **Extender:** Aplica estos métodos a otro natural experiment
-3. **Compartir:** Sube tu código a GitHub
-4. **Presentar:** Crea slides explicando los resultados
+Para preguntas o comentarios sobre este paquete de replicación, abre un issue en GitHub.
+
+---
+
+## 📚 REFERENCIAS ADICIONALES
+
+**Papers Metodológicos:**
+- Abadie, A., Diamond, A., & Hainmueller, J. (2010). Synthetic Control Methods for Comparative Case Studies. *Journal of the American Statistical Association*.
+- Abadie, A., Diamond, A., & Hainmueller, J. (2015). Comparative Politics and the Synthetic Control Method. *American Journal of Political Science*.
+- Athey, S., Bayati, M., Doudchenko, N., Imbens, G., & Khosravi, K. (2021). Matrix Completion Methods for Causal Panel Data Models. *Journal of the American Statistical Association*.
+- Conley, T. G., & Taber, C. R. (2011). Inference with "Difference in Differences" with a Small Number of Policy Changes. *The Review of Economics and Statistics*.
+
+**Datos Originales:**
+- Kumar, A., & Liang, C.-Y. (2024). Replication Data for: Labor Market Effects of Credit Constraints. *American Economic Association* [publisher], Inter-university Consortium for Political and Social Research [distributor]. DOI: 10.3886/E192289V1
 
 ---
 
 **¡Buena suerte con la replicación!** 🎉
-
-Si tienes preguntas, consulta la **GUIA_EXPLORACION.md** que tiene explicaciones detalladas de cada paso.
